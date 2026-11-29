@@ -763,8 +763,10 @@
             const password = document.getElementById('signup-password').value;
             if (!/^[a-z0-9_]{3,24}$/.test(username)) { showToast('ইউজারনেম ৩-২৪ অক্ষরের ইংরেজি অক্ষর, সংখ্যা বা _ হতে হবে।','error'); return; }
             if (!email.includes('@')) { showToast('সঠিক ইমেইল ঠিকানা দিন।','error'); return; }
+            let newlyCreatedAuthUser=null;
             try {
                 const cred = await fbAuth.createUserWithEmailAndPassword(email,password);
+                newlyCreatedAuthUser=cred.user;
                 const uid=cred.user.uid;
                 const usernameRef=fs.collection('usernames').doc(username);
                 await fs.runTransaction(async tx=>{const existing=await tx.get(usernameRef);if(existing.exists)throw new Error('USERNAME_TAKEN');tx.set(usernameRef,{uid,createdAt:Date.now()});});
@@ -772,7 +774,7 @@
                 await fs.collection('users').doc(uid).set(profile);
                 await loadFirebaseState(uid);
                 showToast('Firebase অ্যাকাউন্ট তৈরি হয়েছে!','success');
-            } catch(err) { showToast(firebaseErrorMessage(err),'error'); }
+            } catch(err) { if(err.message==='USERNAME_TAKEN' && newlyCreatedAuthUser){try{await newlyCreatedAuthUser.delete();}catch(_){}} showToast(firebaseErrorMessage(err),'error'); }
         }
 
         function firebaseErrorMessage(err) {
