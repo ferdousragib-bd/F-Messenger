@@ -1,0 +1,45 @@
+name: Bootstrap Adda Admin
+
+on:
+  workflow_dispatch:
+    inputs:
+      admin_uid:
+        description: "Firebase Authentication UID of the account that should become the first admin"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Configure Firebase service account
+        env:
+          ADDA_FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.ADDA_FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$ADDA_FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::Add the ADDA_FIREBASE_SERVICE_ACCOUNT_JSON repository secret first."
+            exit 1
+          fi
+          printf '%s' "$ADDA_FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/adda-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/adda-service-account.json" >> "$GITHUB_ENV"
+
+      - name: Install Firebase Admin SDK
+        working-directory: adda-web
+        run: npm install --no-save firebase-admin
+
+      - name: Grant the trusted admin custom claim
+        working-directory: adda-web
+        env:
+          ADMIN_UID: ${{ inputs.admin_uid }}
+        run: node scripts/set-admin-claim.cjs "$ADMIN_UID"
