@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আড্ডা (Adda) - বাংলা সোশ্যাল মিডিয়া প্ল্যাটফর্ম</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri & Inter for crisp Bengali & English typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        },
+                        darkbg: '#0b0f19',
+                        darkcard: '#131a2a',
+                        darkborder: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Custom sleek scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.5);
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.75; }
+            70% { transform: scale(1.45); opacity: 0; }
+            100% { transform: scale(1.45); opacity: 0; }
+        }
+        .call-pulse-ring {
+            animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-darkbg dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Modal Overlay -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div id="modal-content" class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+            <!-- Dynamic Modal Content -->
+        </div>
+    </div>
+
+    <!-- Audio & Video Call Modal Overlay -->
+    <div id="call-overlay" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div id="call-container" class="bg-slate-900 border border-slate-800 text-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl fade-in flex flex-col justify-between min-h-[480px] relative">
+            <!-- Dynamic Call Screen Content -->
+        </div>
+    </div>
+
+    <!-- ================= AUTH SCREEN (Login / Sign Up) ================= -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-slate-50 to-purple-50 dark:from-darkbg dark:via-[#0f1629] dark:to-[#161229]">
+        <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 bg-white dark:bg-darkcard rounded-3xl shadow-2xl border border-slate-200/80 dark:border-darkborder overflow-hidden">
+            
+            <!-- Left Branding Panel -->
+            <div class="p-8 md:p-10 bg-gradient-to-br from-indigo-600 to-violet-700 text-white flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -top-16 -right-16 w-48 h-48 bg-white/10 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-16 -left-16 w-48 h-48 bg-indigo-400/20 rounded-full blur-2xl"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shadow-lg">
+                            <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <span class="text-3xl font-bold tracking-tight">আড্ডা</span>
+                    </div>
+                    <h1 class="text-2xl md:text-3xl font-bold leading-snug mb-3">আপনার ভাবনা, গল্প ও মুহূর্তগুলো শেয়ার করুন সবার সাথে।</h1>
+                    <p class="text-indigo-100 text-sm md:text-base leading-relaxed">বন্ধুদের সাথে যুক্ত থাকুন, নতুন মানুষের সাথে পরিচিত হোন এবং নিরাপদ ও প্রাণবন্ত কমিউনিটিতে অংশ নিন।</p>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-white/20 relative z-10">
+                    <p class="text-sm text-indigo-100 leading-relaxed">নিরাপদে প্রবেশ করুন অথবা নিজের ইমেইল দিয়ে নতুন অ্যাকাউন্ট তৈরি করুন। ডেমো অ্যাকাউন্ট বন্ধ রাখা হয়েছে।</p>
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="p-8 md:p-10 flex flex-col justify-center">
+                <div class="flex gap-4 border-b border-slate-200 dark:border-darkborder mb-6">
+                    <button id="tab-login" onclick="switchAuthTab('login')" class="pb-3 font-semibold text-base border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400">লগইন করুন</button>
+                    <button id="tab-signup" onclick="switchAuthTab('signup')" class="pb-3 font-semibold text-base border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">নতুন অ্যাকাউন্ট</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ইমেইল</label>
+                        <input type="text" id="login-identifier" required placeholder="আপনার নিবন্ধিত ইমেইল লিখুন" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="block text-sm font-medium">পাসওয়ার্ড</label>
+                            <button type="button" onclick="openPasswordResetModal()" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">পাসওয়ার্ড ভুলে গেছেন?</button>
+                        </div>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-lg shadow-indigo-600/25 transition">প্রবেশ করুন</button>
+                </form>
+
+                <!-- Signup Form -->
+                <form id="signup-form" onsubmit="handleSignup(event)" class="space-y-3.5 hidden">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">পূর্ণ নাম</label>
+                        <input type="text" id="signup-name" required placeholder="আপনার নাম লিখুন" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ইউজারনেম</label>
+                        <input type="text" id="signup-username" required placeholder="যেমন: nusrat_jahan" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ইমেইল</label>
+                        <input type="text" id="signup-email" required placeholder="example@mail.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">পাসওয়ার্ড</label>
+                        <input type="password" id="signup-password" required placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-lg shadow-indigo-600/25 transition">সাইন আপ সম্পন্ন করুন</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN APP SHELL ================= -->
+    <div id="main-app" class="hidden flex-1 flex flex-col">
+        
+        <!-- Top Navigation Bar -->
+        <header class="sticky top-0 z-30 bg-white/85 dark:bg-darkcard/85 backdrop-blur-md border-b border-slate-200 dark:border-darkborder">
+            <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+                <!-- Logo -->
+                <div onclick="navigateTo('feed')" class="flex items-center gap-2.5 cursor-pointer shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-600/20">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-500 bg-clip-text text-transparent">আড্ডা</span>
+                </div>
+
+                <!-- Global Search Bar -->
+                <div class="flex-1 max-w-md relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="global-search" oninput="handleSearchInput(this.value)" placeholder="ইউজার বা পোস্ট খুঁজুন..." class="w-full pl-10 pr-8 py-2 rounded-full bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm focus:outline-none transition">
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Header Right Controls -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" title="থিম পরিবর্তন করুন" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                        <i id="theme-icon-sun" data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                        <i id="theme-icon-moon" data-lucide="moon" class="w-5 h-5 block dark:hidden text-indigo-600"></i>
+                    </button>
+
+                    <!-- Mobile Notification Shortcut -->
+                    <button onclick="navigateTo('notifications')" class="md:hidden relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span id="mobile-notif-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center">0</span>
+                    </button>
+
+                    <!-- Current User Mini Profile -->
+                    <div onclick="openProfile(currentUser.id)" class="flex items-center gap-2 cursor-pointer p-1 pr-3 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <img id="header-avatar" src="" alt="Avatar" class="w-8 h-8 rounded-full object-cover bg-slate-200">
+                        <span id="header-name" class="hidden sm:inline text-sm font-semibold truncate max-w-[110px]"></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main 3-Column Layout -->
+        <div class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 grid grid-cols-1 md:grid-cols-12 gap-6 pb-24 md:pb-8">
+            
+            <!-- Left Sidebar Navigation (Desktop) -->
+            <aside class="hidden md:flex md:col-span-3 lg:col-span-3 flex-col justify-between sticky top-22 h-[calc(100vh-6.5rem)]">
+                <nav class="space-y-1.5">
+                    <button onclick="navigateTo('feed')" data-nav="feed" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-semibold text-base transition">
+                        <i data-lucide="home" class="w-5 h-5"></i>
+                        <span>নিউজ ফিড</span>
+                    </button>
+                    <button onclick="navigateTo('explore')" data-nav="explore" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-semibold text-base transition">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                        <span>সার্চ ও ডিসকভারি</span>
+                    </button>
+                    <button onclick="navigateTo('notifications')" data-nav="notifications" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl font-semibold text-base transition">
+                        <div class="flex items-center gap-3.5">
+                            <i data-lucide="bell" class="w-5 h-5"></i>
+                            <span>নোটিফিকেশন</span>
+                        </div>
+                        <span id="desktop-notif-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-bold">0</span>
+                    </button>
+                    <button onclick="navigateTo('messages')" data-nav="messages" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl font-semibold text-base transition">
+                        <div class="flex items-center gap-3.5">
+                            <i data-lucide="message-circle" class="w-5 h-5"></i>
+                            <span>মেসেজ (ইনবক্স)</span>
+                        </div>
+                        <span id="desktop-msg-badge" class="hidden px-2 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">0</span>
+                    </button>
+                    <button onclick="openProfile(currentUser.id)" data-nav="profile" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-semibold text-base transition">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                        <span>আমার প্রোফাইল</span>
+                    </button>
+                    <button onclick="navigateTo('safety')" data-nav="safety" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-semibold text-base transition">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                        <span>নিরাপত্তা ও ব্লক লিস্ট</span>
+                    </button>
+                    <button id="nav-admin-btn" onclick="navigateTo('admin')" data-nav="admin" class="nav-btn hidden w-full flex items-center justify-between px-4 py-3 rounded-2xl font-semibold text-base text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition">
+                        <div class="flex items-center gap-3.5">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            <span>অ্যাডমিন প্যানেল</span>
+                        </div>
+                        <span id="admin-report-badge" class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-bold">0</span>
+                    </button>
+                </nav>
+
+                <!-- Bottom Sidebar Actions -->
+                <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-darkborder">
+                    <button onclick="focusComposer()" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 transition">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        <span>নতুন পোস্ট লিখুন</span>
+                    </button>
+                    <button onclick="handleLogout()" class="w-full py-2.5 px-4 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 font-medium text-sm flex items-center justify-center gap-2 transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>লগআউট করুন</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Center Main Content Area -->
+            <main class="md:col-span-9 lg:col-span-6 space-y-5 min-w-0">
+                
+                <!-- VIEW 1: NEWS FEED -->
+                <section id="view-feed" class="space-y-5 fade-in">
+                    <!-- Post Composer Card -->
+                    <div class="bg-white dark:bg-darkcard rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-darkborder shadow-sm">
+                        <div class="flex gap-3">
+                            <img id="composer-avatar" src="" alt="User" class="w-11 h-11 rounded-full object-cover shrink-0 bg-slate-200">
+                            <div class="flex-1 space-y-3">
+                                <textarea id="post-text-input" rows="3" placeholder="আপনার মনে কী চলছে? লিখুন..." class="w-full bg-slate-100 dark:bg-slate-800/70 rounded-xl p-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                                
+                                <!-- Optional Image URL / File Preview -->
+                                <div id="composer-image-box" class="hidden space-y-2">
+                                    <div class="flex gap-2">
+                                        <input type="text" id="post-image-url" oninput="previewImageUrl(this.value)" placeholder="ছবির লিংক (URL) দিন অথবা নিচে থেকে আপলোড করুন..." class="flex-1 px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <label class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-semibold cursor-pointer flex items-center gap-1 shrink-0">
+                                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                            <span>ফাইল</span>
+                                            <input type="file" accept="image/*" onchange="handleLocalImageUpload(event)" class="hidden">
+                                        </label>
+                                    </div>
+                                    <div id="composer-img-preview-wrap" class="hidden relative rounded-xl overflow-hidden max-h-60 border border-slate-200 dark:border-slate-700">
+                                        <img id="composer-img-preview" src="" alt="Preview" class="w-full h-full object-cover">
+                                        <button type="button" onclick="clearComposerImage()" class="absolute top-2 right-2 p-1.5 rounded-full bg-black/70 text-white hover:bg-black">
+                                            <i data-lucide="x" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="toggleComposerImageBox()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition">
+                                            <i data-lucide="image" class="w-4 h-4"></i>
+                                            <span>ছবি যোগ করুন</span>
+                                        </button>
+                                        <button type="button" onclick="insertSampleImage()" class="text-xs px-2.5 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                            নমুনা ছবি
+                                        </button>
+                                    </div>
+                                    <button type="button" onclick="createPost()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition">
+                                        পোস্ট করুন
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feed Filter & Refresh Bar -->
+                    <div class="flex items-center justify-between bg-white dark:bg-darkcard px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-darkborder">
+                        <div class="flex gap-2">
+                            <button id="filter-all-btn" onclick="setFeedFilter('all')" class="px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white transition">সব পোস্ট</button>
+                            <button id="filter-following-btn" onclick="setFeedFilter('following')" class="px-3.5 py-1.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">ফলোয়িং</button>
+                        </div>
+                        <button onclick="refreshFeed()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition">
+                            <i id="refresh-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>রিফ্রেশ</span>
+                        </button>
+                    </div>
+
+                    <!-- Posts Stream -->
+                    <div id="feed-posts-container" class="space-y-4"></div>
+                </section>
+
+                <!-- VIEW 2: PROFILE PAGE -->
+                <section id="view-profile" class="hidden space-y-5 fade-in">
+                    <div id="profile-header-card" class="bg-white dark:bg-darkcard rounded-2xl border border-slate-200 dark:border-darkborder overflow-hidden shadow-sm">
+                        <!-- Rendered dynamically -->
+                    </div>
+                    <div class="flex items-center justify-between px-1">
+                        <h3 class="font-bold text-lg">পোস্টসমূহ</h3>
+                        <span id="profile-post-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800">0 টি পোস্ট</span>
+                    </div>
+                    <div id="profile-posts-container" class="space-y-4"></div>
+                </section>
+
+                <!-- VIEW 3: DIRECT MESSAGING -->
+                <section id="view-messages" class="hidden fade-in">
+                    <div class="bg-white dark:bg-darkcard rounded-2xl border border-slate-200 dark:border-darkborder overflow-hidden shadow-sm grid grid-cols-1 sm:grid-cols-12 h-[72vh]">
+                        <!-- Conversation List -->
+                        <div id="chat-list-pane" class="sm:col-span-5 border-r border-slate-200 dark:border-darkborder flex flex-col h-full">
+                            <div class="p-4 border-b border-slate-200 dark:border-darkborder font-bold text-base flex items-center justify-between">
+                                <span>মেসেজ সমূহ</span>
+                                <i data-lucide="edit" class="w-4 h-4 text-slate-400"></i>
+                            </div>
+                            <div id="chat-users-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60"></div>
+                        </div>
+
+                        <!-- Active Chat Window -->
+                        <div id="chat-window-pane" class="hidden sm:flex sm:col-span-7 flex-col h-full bg-slate-50/50 dark:bg-slate-900/30">
+                            <div id="chat-window-header" class="p-3.5 bg-white dark:bg-darkcard border-b border-slate-200 dark:border-darkborder flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <button onclick="backToChatList()" class="sm:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
+                                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                                    </button>
+                                    <div id="active-chat-user-info" class="flex items-center gap-2.5 min-w-0">
+                                        <span class="text-sm text-slate-500">কথোপকথন শুরু করতে বাম পাশ থেকে কাউকে নির্বাচন করুন</span>
+                                    </div>
+                                </div>
+                                <div id="chat-call-actions" class="hidden items-center gap-1.5 shrink-0">
+                                    <button onclick="simulateIncomingCallFromActive()" title="ইনকামিং কল টেস্ট করুন" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 text-xs font-semibold transition">
+                                        কল টেস্ট
+                                    </button>
+                                    <button onclick="initiateCall(activeChatUserId, 'audio')" title="অডিও কল করুন" class="p-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 transition">
+                                        <i data-lucide="phone" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="initiateCall(activeChatUserId, 'video')" title="ভিডিও কল করুন" class="p-2 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/25 transition">
+                                        <i data-lucide="video" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="chat-messages-box" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+                            <form id="chat-input-form" onsubmit="sendChatMessage(event)" class="hidden p-3 bg-white dark:bg-darkcard border-t border-slate-200 dark:border-darkborder flex gap-2">
+                                <input type="text" id="chat-message-input" required placeholder="মেসেজ লিখুন..." class="flex-1 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <button type="submit" class="p-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white transition">
+                                    <i data-lucide="send" class="w-4 h-4"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: NOTIFICATIONS -->
+                <section id="view-notifications" class="hidden space-y-4 fade-in">
+                    <div class="bg-white dark:bg-darkcard rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-darkborder flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-bold">নোটিফিকেশন</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">আপনার পোস্ট ও প্রোফাইলের সাম্প্রতিক কার্যক্রম</p>
+                        </div>
+                        <button onclick="markAllNotificationsRead()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition">
+                            সব পঠিত হিসেবে চিহ্নিত করুন
+                        </button>
+                    </div>
+                    <div id="notifications-list" class="bg-white dark:bg-darkcard rounded-2xl border border-slate-200 dark:border-darkborder divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden"></div>
+                </section>
+
+                <!-- VIEW 5: SEARCH & DISCOVERY -->
+                <section id="view-explore" class="hidden space-y-5 fade-in">
+                    <div class="bg-white dark:bg-darkcard rounded-2xl p-5 border border-slate-200 dark:border-darkborder">
+                        <h2 class="text-lg font-bold mb-1">সার্চ ও ডিসকভারি</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">নতুন মানুষ খুঁজুন এবং জনপ্রিয় পোস্ট দেখুন</p>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="explore-search-input" oninput="handleSearchInput(this.value)" placeholder="নাম, ইউজারনেম বা পোস্টের বিষয় লিখুন..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="font-bold text-base px-1">ব্যবহারকারীগণ</h3>
+                        <div id="explore-users-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="font-bold text-base px-1">সংশ্লিষ্ট পোস্টসমূহ</h3>
+                        <div id="explore-posts-container" class="space-y-4"></div>
+                    </div>
+                </section>
+
+                <!-- VIEW 6: SAFETY & BLOCKED USERS -->
+                <section id="view-safety" class="hidden space-y-4 fade-in">
+                    <div class="bg-white dark:bg-darkcard rounded-2xl p-5 border border-slate-200 dark:border-darkborder">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
+                                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold">নিরাপত্তা ও ব্লক ম্যানেজমেন্ট</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">আপনি যাদের ব্লক করেছেন তাদের তালিকা এখানে দেখা যাবে</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="blocked-users-list" class="bg-white dark:bg-darkcard rounded-2xl border border-slate-200 dark:border-darkborder divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden"></div>
+                </section>
+
+                <!-- VIEW 7: ADMIN PANEL -->
+                <section id="view-admin" class="hidden space-y-5 fade-in">
+                    <div class="bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/30 rounded-2xl p-5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-lg font-bold text-amber-700 dark:text-amber-300 flex items-center gap-2">
+                                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                                    <span>অ্যাডমিন মডারেশন ড্যাশবোর্ড</span>
+                                </h2>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">রিপোর্টকৃত কন্টেন্ট পর্যালোচনা এবং প্ল্যাটফর্মের ইউজার নিয়ন্ত্রণ করুন</p>
+                            </div>
+                            <div class="text-right">
+                                <div id="admin-stats-summary" class="text-xs font-semibold"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reported Posts Queue -->
+                    <div class="bg-white dark:bg-darkcard rounded-2xl p-5 border border-slate-200 dark:border-darkborder space-y-4">
+                        <h3 class="font-bold text-base flex items-center gap-2">
+                            <i data-lucide="flag" class="w-4 h-4 text-rose-500"></i>
+                            <span>রিপোর্টকৃত পোস্টের তালিকা</span>
+                        </h3>
+                        <div id="admin-reports-list" class="space-y-3"></div>
+                    </div>
+
+                    <!-- User Management -->
+                    <div class="bg-white dark:bg-darkcard rounded-2xl p-5 border border-slate-200 dark:border-darkborder space-y-4">
+                        <h3 class="font-bold text-base flex items-center gap-2">
+                            <i data-lucide="users" class="w-4 h-4 text-indigo-500"></i>
+                            <span>সকল ইউজার ম্যানেজমেন্ট</span>
+                        </h3>
+                        <div id="admin-users-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+                    </div>
+                </section>
+
+            </main>
+
+            <!-- Right Sidebar: Suggestions & Trending (Large Desktop) -->
+            <aside class="hidden lg:block lg:col-span-3 space-y-5 sticky top-22 h-fit">
+                <!-- Who to Follow -->
+                <div class="bg-white dark:bg-darkcard rounded-2xl p-4 border border-slate-200 dark:border-darkborder shadow-sm">
+                    <h3 class="font-bold text-base mb-3.5 flex items-center justify-between">
+                        <span>যাদের ফলো করতে পারেন</span>
+                        <button onclick="navigateTo('explore')" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">সব দেখুন</button>
+                    </h3>
+                    <div id="suggested-users-list" class="space-y-3.5"></div>
+                </div>
+
+                <!-- Platform Stats & Quick Info -->
+                <div class="bg-white dark:bg-darkcard rounded-2xl p-4 border border-slate-200 dark:border-darkborder shadow-sm space-y-3">
+                    <h3 class="font-bold text-sm text-slate-500 dark:text-slate-400 uppercase tracking-wider">প্ল্যাটফর্ম তথ্য</h3>
+                    <div class="grid grid-cols-2 gap-2 text-center">
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                            <div id="stat-total-users" class="text-lg font-bold text-indigo-600 dark:text-indigo-400">0</div>
+                            <div class="text-xs text-slate-500">সদস্য</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                            <div id="stat-total-posts" class="text-lg font-bold text-emerald-600 dark:text-emerald-400">0</div>
+                            <div class="text-xs text-slate-500">মোট পোস্ট</div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        আড্ডা MVP • নিরাপদ ও সুস্থ সামাজিক যোগাযোগের জন্য কমিউনিটি নির্দেশিকা মেনে চলুন।
+                    </p>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-darkcard/95 backdrop-blur-md border-t border-slate-200 dark:border-darkborder flex items-center justify-around h-16 px-2">
+            <button onclick="navigateTo('feed')" data-mnav="feed" class="mnav-btn flex flex-col items-center justify-center p-2 text-indigo-600">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5 font-medium">ফিড</span>
+            </button>
+            <button onclick="navigateTo('explore')" data-mnav="explore" class="mnav-btn flex flex-col items-center justify-center p-2 text-slate-500">
+                <i data-lucide="search" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5 font-medium">খুঁজুন</span>
+            </button>
+            <button onclick="navigateTo('messages')" data-mnav="messages" class="mnav-btn relative flex flex-col items-center justify-center p-2 text-slate-500">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5 font-medium">মেসেজ</span>
+                <span id="mobile-msg-badge" class="hidden absolute top-1 right-2 w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </button>
+            <button onclick="openProfile(currentUser.id)" data-mnav="profile" class="mnav-btn flex flex-col items-center justify-center p-2 text-slate-500">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5 font-medium">প্রোফাইল</span>
+            </button>
+            <button onclick="openMobileMoreMenu()" class="flex flex-col items-center justify-center p-2 text-slate-500">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5 font-medium">আরও</span>
+            </button>
+        </nav>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore-compat.js"></script>
+    <!-- ================= JAVASCRIPT APPLICATION LOGIC ================= -->
+    <script>
+        // Storage Key
+        const STORAGE_KEY = 'adda_social_mvp_v1';
+        const firebaseConfig = {
+            apiKey: 'AIzaSyAxgrYWN6wrhp7MfO1BNhHigd6koWh1BRk',
+            authDomain: 'adda-social-bab85.firebaseapp.com',
+            projectId: 'adda-social-bab85',
+            storageBucket: 'adda-social-bab85.firebasestorage.app',
+            messagingSenderId: '135755921114',
+            appId: '1:135755921114:web:e441f98786b34366f797e3',
+            measurementId: 'G-G4BHZW4RKM'
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const fbAuth = firebase.auth();
+        const fs = firebase.firestore();
+        let firebaseReady = false;
+
+        // No demo accounts or local demo data. All application data comes from Firebase.
+        // Application State
+        let db = loadState();
+        let currentUser = null;
+        let currentView = 'feed';
+        let feedFilter = 'all'; // 'all' | 'following'
+        let viewedProfileId = null;
+        let activeChatUserId = null;
+        let searchQuery = '';
+
+        // Active Call State
+        let activeCall = null;
+        let callTimerInterval = null;
+        let callConnectTimeout = null;
+        let audioCtx = null;
+        let ringInterval = null;
+
+        // Firebase-backed state. localStorage is used only for the visual theme.
+        function loadState() {
+            return { users: [], posts: [], messages: [], notifications: [], reports: [] };
+        }
+
+        async function saveState() {
+            updateBadgesAndStats();
+            if (!firebaseReady || !currentUser) return;
+            try {
+                const uid = currentUser.id;
+                const batch = fs.batch();
+                const profile = { ...currentUser };
+                delete profile.password; delete profile.isAdmin; delete profile.email;
+                batch.set(fs.collection('users').doc(uid), profile, { merge: true });
+                db.posts.filter(p => p.authorId === uid).forEach(post => {
+                    const clean = { ...post }; delete clean.likes; delete clean.comments;
+                    batch.set(fs.collection('posts').doc(post.id), clean, { merge: true });
+                });
+                db.messages.filter(m => m.senderId === uid || (m.receiverId === uid && m.read === true)).forEach(msg => {
+                    batch.set(fs.collection('messages').doc(msg.id), msg, { merge: true });
+                });
+                db.notifications.filter(n => n.userId === uid).forEach(n => {
+                    batch.set(fs.collection('notifications').doc(n.id), n, { merge: true });
+                });
+                await batch.commit();
+            } catch (err) {
+                console.error('Firebase save failed:', err);
+                showToast('ডেটা Firebase-এ সংরক্ষণ করা যায়নি: ' + (err.message || 'অনুমতি যাচাই করুন'), 'error');
+            }
+        }
+
+        async function loadFirebaseState(uid) {
+            const token = await fbAuth.currentUser.getIdTokenResult(true);
+            const reportsQuery = token.claims.admin === true ? fs.collection('reports').get() : Promise.resolve({ docs: [] });
+            const [usersSnap, postsSnap, sentSnap, receivedSnap, noticesSnap, likesSnap, commentsSnap, reportsSnap] = await Promise.all([
+                fs.collection('users').get(), fs.collection('posts').get(),
+                fs.collection('messages').where('senderId', '==', uid).get(),
+                fs.collection('messages').where('receiverId', '==', uid).get(),
+                fs.collection('notifications').where('userId', '==', uid).get(),
+                fs.collection('likes').get(), fs.collection('comments').get(), reportsQuery
+            ]);
+            const ownUserDoc = usersSnap.docs.find(d => d.id === uid);
+            if (ownUserDoc && ownUserDoc.data().email) {
+                await fs.collection('users').doc(uid).update({ email: firebase.firestore.FieldValue.delete() });
+            }
+            const users = usersSnap.docs.map(d => ({ id: d.id, ...d.data(), email: '', isAdmin: false }));
+            const posts = postsSnap.docs.map(d => ({ id: d.id, likes: [], comments: [], ...d.data() }));
+            likesSnap.docs.forEach(d => { const x=d.data(); const p=posts.find(p=>p.id===x.postId); if(p && !p.likes.includes(x.userId)) p.likes.push(x.userId); });
+            commentsSnap.docs.forEach(d => { const x=d.data(); const p=posts.find(p=>p.id===x.postId); if(p) p.comments.push({id:d.id,userId:x.userId,text:x.text,timestamp:x.timestamp}); });
+            const messages = [...sentSnap.docs, ...receivedSnap.docs].reduce((a,d)=>{ if(!a.some(x=>x.id===d.id)) a.push({id:d.id,...d.data()}); return a; },[]).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
+            db = { users, posts: posts.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)), messages, notifications: noticesSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)), reports: reportsSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)) };
+            currentUser = users.find(u=>u.id===uid) || {id:uid,uid,name:fbAuth.currentUser.displayName||'ব্যবহারকারী',email:fbAuth.currentUser.email,username:uid,avatar:`https://api.dicebear.com/7.x/avataaars/svg?seed=${uid}`,bio:'',followers:[],following:[],blockedUsers:[]};
+            currentUser.email = fbAuth.currentUser.email;
+            currentUser.isAdmin = token.claims.admin === true;
+            if(currentUser.isSuspended){await fbAuth.signOut();throw new Error('এই অ্যাকাউন্টটি স্থগিত করা হয়েছে।');}
+            firebaseReady = true;
+            loginSuccess(currentUser);
+            startRealtime(uid);
+        }
+
+        let realtimeUnsubs = [];
+        function startRealtime(uid) {
+            realtimeUnsubs.forEach(fn=>fn()); realtimeUnsubs=[];
+            const listen = (query, callback) => realtimeUnsubs.push(query.onSnapshot(callback, err=>console.error('Realtime listener:',err)));
+            listen(fs.collection('posts'), snap => {
+                db.posts = snap.docs.map(d=>({id:d.id,likes:[],comments:[],...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+                refreshPostEngagement(); if(currentUser && currentView==='feed') renderFeed();
+            });
+            listen(fs.collection('users'), snap => { db.users=snap.docs.map(d=>({id:d.id,...d.data()})); if(currentUser) { const me=db.users.find(u=>u.id===uid); if(me) currentUser={...currentUser,...me}; } });
+            listen(fs.collection('likes'), snap => { db.posts.forEach(p=>p.likes=[]); snap.docs.forEach(d=>{const x=d.data(),p=db.posts.find(p=>p.id===x.postId);if(p)p.likes.push(x.userId);}); if(currentUser && currentView==='feed') renderFeed(); });
+            listen(fs.collection('comments'), snap => { db.posts.forEach(p=>p.comments=[]); snap.docs.forEach(d=>{const x=d.data(),p=db.posts.find(p=>p.id===x.postId);if(p)p.comments.push({id:d.id,userId:x.userId,text:x.text,timestamp:x.timestamp});}); if(currentUser && currentView==='feed') renderFeed(); });
+            listen(fs.collection('messages').where('senderId','==',uid), snap=>mergeMessages(snap));
+            listen(fs.collection('messages').where('receiverId','==',uid), snap=>mergeMessages(snap));
+            listen(fs.collection('notifications').where('userId','==',uid), snap=>{db.notifications=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));updateBadgesAndStats();if(currentUser&&currentView==='notifications')renderNotifications();});
+            if(currentUser && currentUser.isAdmin) listen(fs.collection('reports'), snap=>{db.reports=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));if(currentView==='admin')renderAdminPanel();});
+        }
+        function refreshPostEngagement() { /* likes/comments listeners hydrate these arrays */ }
+        function mergeMessages(snap) {
+            const map=new Map(db.messages.map(m=>[m.id,m])); snap.docs.forEach(d=>map.set(d.id,{id:d.id,...d.data()}));
+            db.messages=[...map.values()].sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
+            if(currentUser&&currentView==='messages'){renderMessagesView();if(activeChatUserId)openChatConversation(activeChatUserId);}
+        }
+
+
+        // Utility: Relative Time in Bengali
+        function formatTimeAgo(ts) {
+            const diffSec = Math.floor((Date.now() - ts) / 1000);
+            if (diffSec < 60) return 'এইমাত্র';
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${toBengaliDigits(diffMin)} মিনিট আগে`;
+            const diffHour = Math.floor(diffMin / 60);
+            if (diffHour < 24) return `${toBengaliDigits(diffHour)} ঘণ্টা আগে`;
+            const diffDay = Math.floor(diffHour / 24);
+            return `${toBengaliDigits(diffDay)} দিন আগে`;
+        }
+
+        function toBengaliDigits(num) {
+            const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return String(num).replace(/\d/g, d => bn[d]);
+        }
+
+        // Toast Notification Helper
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700',
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500'
+            };
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-sm font-medium flex items-center gap-2 fade-in ${colors[type] || colors.info}`;
+            el.innerHTML = `<span>${message}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(6px)';
+                el.style.transition = 'all 0.2s ease';
+                setTimeout(() => el.remove(), 220);
+            }, 3000);
+        }
+
+        // Modal Helper
+        function openModal(htmlContent) {
+            const overlay = document.getElementById('modal-overlay');
+            const content = document.getElementById('modal-content');
+            content.innerHTML = htmlContent;
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modal-overlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        // Theme Management
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            localStorage.setItem('adda_theme', html.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        (function initTheme() {
+            const saved = localStorage.getItem('adda_theme');
+            if (saved === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+
+        // ================= AUTHENTICATION =================
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabSignup = document.getElementById('tab-signup');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+                tabLogin.className = 'pb-3 font-semibold text-base border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400';
+                tabSignup.className = 'pb-3 font-semibold text-base border-b-2 border-transparent text-slate-500';
+            } else {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                tabSignup.className = 'pb-3 font-semibold text-base border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400';
+                tabLogin.className = 'pb-3 font-semibold text-base border-b-2 border-transparent text-slate-500';
+            }
+        }
+
+        function quickDemoLogin() { showToast('ডেমো লগইন বন্ধ। নিজের Firebase অ্যাকাউন্ট ব্যবহার করুন।', 'error'); }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-identifier').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            try {
+                const credential = await fbAuth.signInWithEmailAndPassword(email, password);
+                await loadFirebaseState(credential.user.uid);
+            } catch (err) { showToast(firebaseErrorMessage(err), 'error'); }
+        }
+
+        async function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            const username = document.getElementById('signup-username').value.trim().replace(/\s+/g, '_').toLowerCase();
+            const email = document.getElementById('signup-email').value.trim().toLowerCase();
+            const password = document.getElementById('signup-password').value;
+            if (!/^[a-z0-9_]{3,24}$/.test(username)) { showToast('ইউজারনেম ৩-২৪ অক্ষরের ইংরেজি অক্ষর, সংখ্যা বা _ হতে হবে।','error'); return; }
+            if (!email.includes('@')) { showToast('সঠিক ইমেইল ঠিকানা দিন।','error'); return; }
+            let newlyCreatedAuthUser=null;
+            try {
+                const cred = await fbAuth.createUserWithEmailAndPassword(email,password);
+                newlyCreatedAuthUser=cred.user;
+                const uid=cred.user.uid;
+                const usernameRef=fs.collection('usernames').doc(username);
+                await fs.runTransaction(async tx=>{const existing=await tx.get(usernameRef);if(existing.exists)throw new Error('USERNAME_TAKEN');tx.set(usernameRef,{uid,createdAt:Date.now()});});
+                const profile={id:uid,uid,name,username,bio:'আড্ডা প্ল্যাটফর্মে নতুন যুক্ত হয়েছি!',avatar:`https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(username)}`,cover:'',isPrivate:false,isSuspended:false,followers:[],following:[],blockedUsers:[],createdAt:Date.now()};
+                await fs.collection('users').doc(uid).set(profile);
+                await loadFirebaseState(uid);
+                showToast('Firebase অ্যাকাউন্ট তৈরি হয়েছে!','success');
+            } catch(err) { if(err.message==='USERNAME_TAKEN' && newlyCreatedAuthUser){try{await newlyCreatedAuthUser.delete();}catch(_){}} showToast(firebaseErrorMessage(err),'error'); }
+        }
+
+        function firebaseErrorMessage(err) {
+            const map={'auth/email-already-in-use':'এই ইমেইল দিয়ে আগে অ্যাকাউন্ট তৈরি হয়েছে।','auth/invalid-email':'ইমেইল ঠিকানাটি সঠিক নয়।','auth/weak-password':'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।','auth/invalid-credential':'ইমেইল অথবা পাসওয়ার্ড ভুল।','auth/user-not-found':'এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।','auth/wrong-password':'পাসওয়ার্ড ভুল।','permission-denied':'Firestore Rules অনুমতি দেয়নি।'};
+            if(err.message==='USERNAME_TAKEN') return 'এই ইউজারনেম ইতিমধ্যে ব্যবহৃত হয়েছে।';
+            return map[err.code] || err.message || 'Firebase সংযোগে সমস্যা হয়েছে।';
+        }
+
+        function openPasswordResetModal() {
+            openModal(`
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold">পাসওয়ার্ড রিসেট করুন</h3>
+                        <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">আপনার নিবন্ধিত ইমেইল দিন, আমরা পাসওয়ার্ড রিসেট লিংক পাঠিয়ে দেব।</p>
+                    <input type="email" id="reset-email-input" placeholder="example@mail.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">বাতিল</button>
+                        <button onclick="submitPasswordReset()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">লিংক পাঠান</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        async function submitPasswordReset() {
+            const email = document.getElementById('reset-email-input').value.trim();
+            if (!email) { showToast('অনুগ্রহ করে ইমেইল লিখুন.', 'error'); return; }
+            try { await fbAuth.sendPasswordResetEmail(email); closeModal(); showToast('পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে।','success'); }
+            catch(err) { showToast(firebaseErrorMessage(err),'error'); }
+        }
+
+        function loginSuccess(user) {
+            currentUser = user;
+            sessionStorage.setItem('adda_logged_user_id', user.id);
+
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+
+            // Update Header & Composer Avatars
+            document.getElementById('header-avatar').src = currentUser.avatar;
+            document.getElementById('header-name').textContent = currentUser.name;
+            document.getElementById('composer-avatar').src = currentUser.avatar;
+
+            // Show Admin Nav if admin
+            const adminBtn = document.getElementById('nav-admin-btn');
+            if (currentUser.isAdmin) {
+                adminBtn.classList.remove('hidden');
+            } else {
+                adminBtn.classList.add('hidden');
+            }
+
+            updateBadgesAndStats();
+            navigateTo('feed');
+            showToast(`স্বাগতম, ${currentUser.name}!`, 'success');
+        }
+
+        async function handleLogout() {
+            realtimeUnsubs.forEach(fn=>fn()); realtimeUnsubs=[]; firebaseReady=false;
+            await fbAuth.signOut();
+            currentUser = null;
+            sessionStorage.removeItem('adda_logged_user_id');
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            showToast('সফলভাবে লগআউট হয়েছেন।');
+        }
+
+        // ================= NAVIGATION =================
+        function navigateTo(view) {
+            currentView = view;
+            const views = ['feed', 'profile', 'messages', 'notifications', 'explore', 'safety', 'admin'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+
+            const activeEl = document.getElementById(`view-${view}`);
+            if (activeEl) activeEl.classList.remove('hidden');
+
+            // Update Desktop Nav styling
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-nav') === view;
+                if (isTarget) {
+                    btn.classList.add('bg-indigo-50', 'dark:bg-indigo-950/50', 'text-indigo-600', 'dark:text-indigo-400');
+                } else {
+                    btn.classList.remove('bg-indigo-50', 'dark:bg-indigo-950/50', 'text-indigo-600', 'dark:text-indigo-400');
+                }
+            });
+
+            // Update Mobile Nav styling
+            document.querySelectorAll('.mnav-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-mnav') === view;
+                btn.classList.toggle('text-indigo-600', isTarget);
+                btn.classList.toggle('text-slate-500', !isTarget);
+            });
+
+            // Render View Content
+            if (view === 'feed') renderFeed();
+            if (view === 'profile') renderProfile(viewedProfileId || currentUser.id);
+            if (view === 'messages') renderMessagesView();
+            if (view === 'notifications') renderNotifications();
+            if (view === 'explore') renderExplore();
+            if (view === 'safety') renderSafetyView();
+            if (view === 'admin') renderAdminPanel();
+
+            renderRightSidebar();
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function focusComposer() {
+            navigateTo('feed');
+            setTimeout(() => {
+                document.getElementById('post-text-input').focus();
+            }, 100);
+        }
+
+        // ================= POST CREATION, EDIT & DELETE =================
+        function toggleComposerImageBox() {
+            document.getElementById('composer-image-box').classList.toggle('hidden');
+        }
+
+        function previewImageUrl(url) {
+            const wrap = document.getElementById('composer-img-preview-wrap');
+            const img = document.getElementById('composer-img-preview');
+            if (url && url.trim().length > 5) {
+                img.src = url.trim();
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function handleLocalImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('post-image-url').value = e.target.result;
+                previewImageUrl(e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function insertSampleImage() {
+            const samples = [
+                'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
+                'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=900&q=80',
+                'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80'
+            ];
+            const chosen = samples[Math.floor(Math.random() * samples.length)];
+            document.getElementById('composer-image-box').classList.remove('hidden');
+            document.getElementById('post-image-url').value = chosen;
+            previewImageUrl(chosen);
+        }
+
+        function clearComposerImage() {
+            document.getElementById('post-image-url').value = '';
+            document.getElementById('composer-img-preview-wrap').classList.add('hidden');
+        }
+
+        function createPost() {
+            const textInput = document.getElementById('post-text-input');
+            const imgInput = document.getElementById('post-image-url');
+            const content = textInput.value.trim();
+            const image = imgInput.value.trim();
+
+            if (!content && !image) {
+                showToast('পোস্ট করার জন্য কিছু লিখুন অথবা ছবি যোগ করুন।', 'error');
+                return;
+            }
+
+            const newPost = {
+                id: 'p_' + Date.now(),
+                authorId: currentUser.id,
+                content,
+                image,
+                timestamp: Date.now(),
+                likes: [],
+                comments: [],
+                sharedFrom: null
+            };
+
+            db.posts.unshift(newPost);
+            saveState();
+
+            textInput.value = '';
+            clearComposerImage();
+            document.getElementById('composer-image-box').classList.add('hidden');
+
+            renderFeed();
+            showToast('আপনার পোস্ট প্রকাশিত হয়েছে!', 'success');
+        }
+
+        function openEditPostModal(postId) {
+            const post = db.posts.find(p => p.id === postId);
+            if (!post) return;
+            openModal(`
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold">পোস্ট এডিট করুন</h3>
+                        <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <textarea id="edit-post-textarea" rows="4" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">${post.content}</textarea>
+                    <div>
+                        <label class="block text-xs font-medium mb-1">ছবির লিংক (ঐচ্ছিক)</label>
+                        <input type="text" id="edit-post-img" value="${post.image || ''}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">বাতিল</button>
+                        <button onclick="saveEditedPost('${post.id}')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">সংরক্ষণ করুন</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function saveEditedPost(postId) {
+            const post = db.posts.find(p => p.id === postId);
+            if (!post) return;
+            const updatedText = document.getElementById('edit-post-textarea').value.trim();
+            const updatedImg = document.getElementById('edit-post-img').value.trim();
+
+            if (!updatedText && !updatedImg) {
+                showToast('পোস্ট খালি রাখা যাবে না।', 'error');
+                return;
+            }
+            post.content = updatedText;
+            post.image = updatedImg;
+            post.isEdited = true;
+            saveState();
+            closeModal();
+            refreshCurrentView();
+            showToast('পোস্ট আপডেট করা হয়েছে!', 'success');
+        }
+
+        function confirmDeletePost(postId) {
+            openModal(`
+                <div class="space-y-4">
+                    <h3 class="text-lg font-bold text-rose-600">পোস্ট মুছে ফেলবেন?</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300">আপনি কি নিশ্চিতভাবে এই পোস্টটি স্থায়ীভাবে মুছে ফেলতে চান?</p>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">না, থাকুক</button>
+                        <button onclick="deletePost('${postId}')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white">হ্যাঁ, মুছে ফেলুন</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        async function deletePost(postId) {
+            const post = db.posts.find(x => x.id === postId);
+            if (!post || (post.authorId !== currentUser.id && !currentUser.isAdmin)) {
+                showToast('এই পোস্ট মুছে ফেলার অনুমতি নেই।', 'error');
+                return;
+            }
+            try {
+                await fs.collection('posts').doc(postId).delete();
+                if (currentUser.isAdmin) {
+                    const related = await fs.collection('reports').where('postId', '==', postId).get();
+                    const batch = fs.batch();
+                    related.docs.forEach(doc => batch.delete(doc.ref));
+                    await batch.commit();
+                }
+            } catch(err) { showToast(firebaseErrorMessage(err), 'error'); return; }
+            db.posts = db.posts.filter(p => p.id !== postId);
+            db.reports = db.reports.filter(r => r.postId !== postId);
+            closeModal();
+            refreshCurrentView();
+            showToast('পোস্ট মুছে ফেলা হয়েছে।');
+        }
+
+        // ================= FEED & ENGAGEMENT =================
+        function setFeedFilter(filter) {
+            feedFilter = filter;
+            const allBtn = document.getElementById('filter-all-btn');
+            const folBtn = document.getElementById('filter-following-btn');
+
+            if (filter === 'all') {
+                allBtn.className = 'px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white transition';
+                folBtn.className = 'px-3.5 py-1.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+            } else {
+                folBtn.className = 'px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white transition';
+                allBtn.className = 'px-3.5 py-1.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+            }
+            renderFeed();
+        }
+
+        function refreshFeed() {
+            const icon = document.getElementById('refresh-icon');
+            icon.classList.add('animate-spin');
+            setTimeout(() => {
+                icon.classList.remove('animate-spin');
+                renderFeed();
+                showToast('ফিড রিফ্রেশ করা হয়েছে');
+            }, 400);
+        }
+
+        function getVisiblePosts() {
+            const blocked = currentUser.blockedUsers || [];
+            return db.posts.filter(post => {
+                const author = db.users.find(u => u.id === post.authorId);
+                if (!author || author.isSuspended) return false;
+                if (blocked.includes(author.id)) return false;
+                if ((author.blockedUsers || []).includes(currentUser.id)) return false;
+
+                // Privacy check: if author's profile is private, only followers or self can see
+                if (author.isPrivate && author.id !== currentUser.id && !author.followers.includes(currentUser.id)) {
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        function renderFeed() {
+            const container = document.getElementById('feed-posts-container');
+            let posts = getVisiblePosts();
+
+            if (feedFilter === 'following') {
+                posts = posts.filter(p => p.authorId === currentUser.id || currentUser.following.includes(p.authorId));
+            }
+
+            if (posts.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-darkcard rounded-2xl p-10 text-center border border-slate-200 dark:border-darkborder">
+                        <i data-lucide="newspaper" class="w-10 h-10 mx-auto text-slate-400 mb-2"></i>
+                        <h4 class="font-bold text-base">কোনো পোস্ট পাওয়া যায়নি</h4>
+                        <p class="text-xs text-slate-500 mt-1">নতুন কাউকে ফলো করুন অথবা নিজে একটি পোস্ট লিখুন!</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = posts.map(post => buildPostCardHTML(post)).join('');
+            lucide.createIcons();
+        }
+
+        function buildPostCardHTML(post) {
+            const author = db.users.find(u => u.id === post.authorId);
+            if (!author) return '';
+
+            const isOwn = author.id === currentUser.id;
+            const isLiked = post.likes.includes(currentUser.id);
+            const sharedOriginUser = post.sharedFrom ? db.users.find(u => u.id === post.sharedFrom) : null;
+
+            const commentsHTML = post.comments.map(c => {
+                const cUser = db.users.find(u => u.id === c.userId) || { name: 'ইউজার', avatar: '' };
+                return `
+                    <div class="flex items-start gap-2.5 text-sm">
+                        <img src="${cUser.avatar}" class="w-7 h-7 rounded-full object-cover mt-0.5 bg-slate-200">
+                        <div class="flex-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl px-3.5 py-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span onclick="openProfile('${cUser.id}')" class="font-semibold text-xs cursor-pointer hover:underline">${cUser.name}</span>
+                                <span class="text-[11px] text-slate-400">${formatTimeAgo(c.timestamp)}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm mt-0.5 text-slate-700 dark:text-slate-200">${c.text}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <article class="bg-white dark:bg-darkcard rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-darkborder shadow-sm space-y-3.5 fade-in">
+                    ${sharedOriginUser ? `
+                        <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 pb-1 border-b border-slate-100 dark:border-slate-800">
+                            <i data-lucide="repeat-2" class="w-3.5 h-3.5 text-indigo-500"></i>
+                            <span><strong class="text-slate-700 dark:text-slate-200">${author.name}</strong> শেয়ার করেছেন <strong onclick="openProfile('${sharedOriginUser.id}')" class="cursor-pointer hover:underline">${sharedOriginUser.name}</strong>-এর পোস্ট</span>
+                        </div>
+                    ` : ''}
+
+                    <!-- Post Header -->
+                    <div class="flex items-start justify-between gap-3">
+                        <div onclick="openProfile('${author.id}')" class="flex items-center gap-3 cursor-pointer">
+                            <img src="${author.avatar}" alt="${author.name}" class="w-10 h-10 rounded-full object-cover bg-slate-200">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h4 class="font-bold text-sm sm:text-base hover:text-indigo-600 dark:hover:text-indigo-400 transition">${author.name}</h4>
+                                    ${author.isAdmin ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold">অ্যাডমিন</span>' : ''}
+                                    ${author.isPrivate ? '<i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400" title="প্রাইভেট প্রোফাইল"></i>' : ''}
+                                </div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">
+                                    @${author.username} • ${formatTimeAgo(post.timestamp)} ${post.isEdited ? '• (সম্পাদিত)' : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Post Action Menu -->
+                        <div class="flex items-center gap-1">
+                            ${isOwn ? `
+                                <button onclick="openEditPostModal('${post.id}')" title="এডিট" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="confirmDeletePost('${post.id}')" title="মুছুন" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            ` : `
+                                <button onclick="openReportModal('${post.id}')" title="রিপোর্ট করুন" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                    <i data-lucide="flag" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="blockUser('${author.id}')" title="ইউজার ব্লক করুন" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                    <i data-lucide="ban" class="w-4 h-4"></i>
+                                </button>
+                            `}
+                        </div>
+                    </div>
+
+                    <!-- Post Content -->
+                    ${post.content ? `<p class="text-sm sm:text-base leading-relaxed whitespace-pre-line text-slate-800 dark:text-slate-100">${escapeHTML(post.content)}</p>` : ''}
+
+                    ${post.image ? `
+                        <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
+                            <img src="${post.image}" alt="Post media" onerror="this.style.display='none'" class="w-full max-h-[420px] object-cover">
+                        </div>
+                    ` : ''}
+
+                    <!-- Engagement Stats -->
+                    <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1">
+                        <span>${toBengaliDigits(post.likes.length)} টি লাইক</span>
+                        <span>${toBengaliDigits(post.comments.length)} টি কমেন্ট</span>
+                    </div>
+
+                    <!-- Engagement Buttons -->
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <button onclick="toggleLike('${post.id}')" class="flex items-center justify-center gap-2 py-2 rounded-xl text-sm font-semibold transition ${isLiked ? 'text-rose-600 bg-rose-50 dark:bg-rose-950/40' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                            <i data-lucide="heart" class="w-4 h-4 ${isLiked ? 'fill-rose-600' : ''}"></i>
+                            <span>লাইক</span>
+                        </button>
+                        <button onclick="toggleCommentBox('${post.id}')" class="flex items-center justify-center gap-2 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <i data-lucide="message-square" class="w-4 h-4"></i>
+                            <span>কমেন্ট</span>
+                        </button>
+                        <button onclick="sharePost('${post.id}')" class="flex items-center justify-center gap-2 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                            <span>শেয়ার</span>
+                        </button>
+                    </div>
+
+                    <!-- Comments Section -->
+                    <div id="comments-section-${post.id}" class="pt-2 space-y-3 border-t border-slate-100 dark:border-slate-800/80">
+                        <div class="space-y-2.5 max-h-60 overflow-y-auto">
+                            ${commentsHTML}
+                        </div>
+                        <form onsubmit="addComment(event, '${post.id}')" class="flex items-center gap-2">
+                            <img src="${currentUser.avatar}" class="w-7 h-7 rounded-full object-cover bg-slate-200">
+                            <input type="text" id="comment-input-${post.id}" placeholder="আপনার মতামত লিখুন..." class="flex-1 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="submit" class="px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">পাঠান</button>
+                        </form>
+                    </div>
+                </article>
+            `;
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        async function toggleLike(postId) {
+            const post=db.posts.find(p=>p.id===postId); if(!post||!currentUser)return;
+            const likeId=postId+'_'+currentUser.id, ref=fs.collection('likes').doc(likeId);
+            try {
+                const snap=await ref.get();
+                if(snap.exists){await ref.delete();post.likes=post.likes.filter(id=>id!==currentUser.id);}
+                else {await ref.set({postId,userId:currentUser.id,createdAt:Date.now()});post.likes.push(currentUser.id);if(post.authorId!==currentUser.id)pushNotification(post.authorId,currentUser.id,'like','আপনার পোস্টে লাইক দিয়েছেন।');}
+                await saveState(); refreshCurrentView();
+            } catch(err){showToast(firebaseErrorMessage(err),'error');}
+        }
+
+        function toggleCommentBox(postId) {
+            const input = document.getElementById(`comment-input-${postId}`);
+            if (input) input.focus();
+        }
+
+        async function addComment(e, postId) {
+            e.preventDefault(); const input=document.getElementById(`comment-input-${postId}`); const text=input.value.trim(); if(!text)return;
+            const post=db.posts.find(p=>p.id===postId); if(!post)return;
+            const data={postId,userId:currentUser.id,text,timestamp:Date.now()};
+            try { const ref=await fs.collection('comments').add(data); post.comments.push({id:ref.id,...data}); input.value=''; if(post.authorId!==currentUser.id)pushNotification(post.authorId,currentUser.id,'comment',`আপনার পোস্টে কমেন্ট করেছেন: "${text.slice(0,25)}..."`); await saveState(); refreshCurrentView(); showToast('কমেন্ট যুক্ত হয়েছে'); }
+            catch(err){showToast(firebaseErrorMessage(err),'error');}
+        }
+
+        function sharePost(postId) {
+            const original = db.posts.find(p => p.id === postId);
+            if (!original) return;
+
+            const sharedPost = {
+                id: 'p_' + Date.now(),
+                authorId: currentUser.id,
+                content: original.content,
+                image: original.image,
+                timestamp: Date.now(),
+                likes: [],
+                comments: [],
+                sharedFrom: original.sharedFrom || original.authorId
+            };
+
+            db.posts.unshift(sharedPost);
+            if (original.authorId !== currentUser.id) {
+                pushNotification(original.authorId, currentUser.id, 'share', 'আপনার পোস্টটি শেয়ার করেছেন।');
+            }
+            saveState();
+            refreshCurrentView();
+            showToast('পোস্টটি আপনার প্রোফাইল ও ফিডে শেয়ার করা হয়েছে!', 'success');
+        }
+
+        // ================= PROFILE & CONNECTIONS =================
+        function openProfile(userId) {
+            viewedProfileId = userId;
+            navigateTo('profile');
+        }
+
+        function renderProfile(userId) {
+            const user = db.users.find(u => u.id === userId) || currentUser;
+            const isOwn = user.id === currentUser.id;
+            const isFollowing = currentUser.following.includes(user.id);
+            const isBlocked = (currentUser.blockedUsers || []).includes(user.id);
+
+            const headerCard = document.getElementById('profile-header-card');
+            headerCard.innerHTML = `
+                <div class="h-36 sm:h-48 bg-slate-300 dark:bg-slate-800 relative">
+                    <img src="${user.cover}" alt="Cover" class="w-full h-full object-cover">
+                    ${isOwn ? `
+                        <button onclick="openEditProfileModal()" class="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-xl bg-black/65 hover:bg-black/80 text-white text-xs font-semibold backdrop-blur flex items-center gap-1.5 transition">
+                            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+                            <span>প্রোফাইল এডিট</span>
+                        </button>
+                    ` : ''}
+                </div>
+                <div class="px-5 pb-5">
+                    <div class="flex flex-wrap items-end justify-between gap-4 -mt-12 sm:-mt-14 mb-4 relative z-10">
+                        <img src="${user.avatar}" alt="${user.name}" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-white dark:border-darkcard object-cover bg-slate-200 shadow-md">
+                        
+                        <div class="flex items-center gap-2">
+                            ${isOwn ? `
+                                <button onclick="toggleProfilePrivacy()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                    <i data-lucide="${user.isPrivate ? 'lock' : 'globe'}" class="w-4 h-4 text-indigo-500"></i>
+                                    <span>${user.isPrivate ? 'প্রাইভেট প্রোফাইল' : 'পাবলিক প্রোফাইল'}</span>
+                                </button>
+                            ` : `
+                                <button onclick="toggleFollow('${user.id}')" class="px-5 py-2 rounded-xl text-sm font-semibold transition ${isFollowing ? 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-100' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20'}">
+                                    ${isFollowing ? 'ফলোয়িং ✓' : 'ফলো করুন'}
+                                </button>
+                                <button onclick="initiateCall('${user.id}', 'audio')" class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition" title="অডিও কল">
+                                    <i data-lucide="phone" class="w-5 h-5"></i>
+                                </button>
+                                <button onclick="initiateCall('${user.id}', 'video')" class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition" title="ভিডিও কল">
+                                    <i data-lucide="video" class="w-5 h-5"></i>
+                                </button>
+                                <button onclick="startChatWith('${user.id}')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="মেসেজ পাঠান">
+                                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                                </button>
+                                <button onclick="blockUser('${user.id}')" class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 transition" title="${isBlocked ? 'আনব্লক' : 'ব্লক করুন'}">
+                                    <i data-lucide="ban" class="w-5 h-5"></i>
+                                </button>
+                            `}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xl font-bold">${user.name}</h2>
+                            ${user.isAdmin ? '<span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold">অ্যাডমিন</span>' : ''}
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">@${user.username}</p>
+                        <p class="text-sm mt-2.5 text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHTML(user.bio || '')}</p>
+                        
+                        <div class="flex items-center gap-6 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-sm">
+                            <div><strong class="font-bold">${toBengaliDigits(user.followers.length)}</strong> <span class="text-slate-500">ফলোয়ার</span></div>
+                            <div><strong class="font-bold">${toBengaliDigits(user.following.length)}</strong> <span class="text-slate-500">ফলোয়িং</span></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // User Posts
+            const postsContainer = document.getElementById('profile-posts-container');
+            const canViewPosts = !user.isPrivate || isOwn || user.followers.includes(currentUser.id);
+
+            if (!canViewPosts) {
+                document.getElementById('profile-post-count').textContent = 'প্রাইভেট';
+                postsContainer.innerHTML = `
+                    <div class="bg-white dark:bg-darkcard rounded-2xl p-10 text-center border border-slate-200 dark:border-darkborder">
+                        <i data-lucide="lock" class="w-10 h-10 mx-auto text-slate-400 mb-2"></i>
+                        <h4 class="font-bold">এই অ্যাকাউন্টটি প্রাইভেট</h4>
+                        <p class="text-xs text-slate-500 mt-1">পোস্টগুলো দেখতে অনুগ্রহ করে ফলো করুন।</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const userPosts = db.posts.filter(p => p.authorId === user.id);
+            document.getElementById('profile-post-count').textContent = `${toBengaliDigits(userPosts.length)} টি পোস্ট`;
+
+            if (userPosts.length === 0) {
+                postsContainer.innerHTML = `<div class="bg-white dark:bg-darkcard rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200 dark:border-darkborder">এখনও কোনো পোস্ট করা হয়নি।</div>`;
+            } else {
+                postsContainer.innerHTML = userPosts.map(p => buildPostCardHTML(p)).join('');
+            }
+            lucide.createIcons();
+        }
+
+        async function toggleFollow(targetUserId) {
+            if (targetUserId === currentUser.id) return;
+            const targetUser = db.users.find(u => u.id === targetUserId);
+            if (!targetUser) return;
+
+            const idx = currentUser.following.indexOf(targetUserId);
+            const shouldFollow = idx === -1;
+            try {
+                await fs.collection('users').doc(targetUserId).update({
+                    followers: shouldFollow
+                        ? firebase.firestore.FieldValue.arrayUnion(currentUser.id)
+                        : firebase.firestore.FieldValue.arrayRemove(currentUser.id)
+                });
+                if (shouldFollow) {
+                    currentUser.following.push(targetUserId);
+                    targetUser.followers = [...new Set([...(targetUser.followers || []), currentUser.id])];
+                    pushNotification(targetUserId, currentUser.id, 'follow', 'আপনাকে ফলো করা শুরু করেছেন।');
+                    showToast(`${targetUser.name}-কে ফলো করছেন`, 'success');
+                } else {
+                    currentUser.following.splice(idx, 1);
+                    targetUser.followers = (targetUser.followers || []).filter(id => id !== currentUser.id);
+                    showToast(`${targetUser.name}-কে আনফলো করেছেন`);
+                }
+                await saveState();
+                refreshCurrentView();
+                renderRightSidebar();
+            } catch (err) {
+                showToast(firebaseErrorMessage(err), 'error');
+            }
+        }
+
+        function toggleProfilePrivacy() {
+            currentUser.isPrivate = !currentUser.isPrivate;
+            saveState();
+            renderProfile(currentUser.id);
+            showToast(currentUser.isPrivate ? 'প্রোফাইল এখন প্রাইভেট করা হয়েছে।' : 'প্রোফাইল এখন পাবলিক করা হয়েছে।', 'info');
+        }
+
+        function openEditProfileModal() {
+            openModal(`
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold">প্রোফাইল তথ্য পরিবর্তন</h3>
+                        <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">নাম</label>
+                            <input type="text" id="edit-prof-name" value="${currentUser.name}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">বায়ো (সংক্ষিপ্ত পরিচিতি)</label>
+                            <textarea id="edit-prof-bio" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">${currentUser.bio || ''}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">প্রোফাইল ছবির লিংক</label>
+                            <input type="text" id="edit-prof-avatar" value="${currentUser.avatar}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">কভার ছবির লিংক</label>
+                            <input type="text" id="edit-prof-cover" value="${currentUser.cover}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">বাতিল</button>
+                        <button onclick="saveProfileEdits()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">আপডেট করুন</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function saveProfileEdits() {
+            const name = document.getElementById('edit-prof-name').value.trim();
+            const bio = document.getElementById('edit-prof-bio').value.trim();
+            const avatar = document.getElementById('edit-prof-avatar').value.trim();
+            const cover = document.getElementById('edit-prof-cover').value.trim();
+
+            if (!name) {
+                showToast('নাম খালি রাখা যাবে না।', 'error');
+                return;
+            }
+            currentUser.name = name;
+            currentUser.bio = bio;
+            if (avatar) currentUser.avatar = avatar;
+            if (cover) currentUser.cover = cover;
+
+            document.getElementById('header-avatar').src = currentUser.avatar;
+            document.getElementById('header-name').textContent = currentUser.name;
+            document.getElementById('composer-avatar').src = currentUser.avatar;
+
+            saveState();
+            closeModal();
+            renderProfile(currentUser.id);
+            showToast('প্রোফাইল আপডেট সম্পন্ন হয়েছে!', 'success');
+        }
+
+        // ================= DIRECT MESSAGING =================
+        function startChatWith(userId) {
+            activeChatUserId = userId;
+            navigateTo('messages');
+        }
+
+        function renderMessagesView() {
+            const listEl = document.getElementById('chat-users-list');
+            const otherUsers = db.users.filter(u => u.id !== currentUser.id && !u.isSuspended && !(currentUser.blockedUsers || []).includes(u.id));
+
+            listEl.innerHTML = otherUsers.map(u => {
+                const convo = db.messages.filter(m =>
+                    (m.senderId === currentUser.id && m.receiverId === u.id) ||
+                    (m.senderId === u.id && m.receiverId === currentUser.id)
+                );
+                const lastMsg = convo[convo.length - 1];
+                const unreadCount = convo.filter(m => m.receiverId === currentUser.id && !m.read).length;
+                const isSelected = activeChatUserId === u.id;
+
+                return `
+                    <div onclick="selectChatUser('${u.id}')" class="p-3.5 flex items-center justify-between gap-2.5 cursor-pointer transition ${isSelected ? 'bg-indigo-50 dark:bg-indigo-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${u.avatar}" class="w-10 h-10 rounded-full object-cover shrink-0 bg-slate-200">
+                            <div class="min-w-0">
+                                <div class="font-semibold text-sm truncate">${u.name}</div>
+                                <div class="text-xs text-slate-500 truncate">${lastMsg ? lastMsg.text : 'নতুন কথোপকথন শুরু করুন'}</div>
+                            </div>
+                        </div>
+                        ${unreadCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">${toBengaliDigits(unreadCount)}</span>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            if (activeChatUserId) {
+                openChatConversation(activeChatUserId);
+            }
+        }
+
+        function selectChatUser(userId) {
+            activeChatUserId = userId;
+            // Mobile pane toggle
+            document.getElementById('chat-list-pane').classList.add('hidden', 'sm:flex');
+            document.getElementById('chat-window-pane').classList.remove('hidden');
+            document.getElementById('chat-window-pane').classList.add('flex');
+            renderMessagesView();
+        }
+
+        function backToChatList() {
+            activeChatUserId = null;
+            document.getElementById('chat-list-pane').classList.remove('hidden');
+            document.getElementById('chat-window-pane').classList.add('hidden');
+            document.getElementById('chat-window-pane').classList.remove('flex');
+        }
+
+        function openChatConversation(userId) {
+            const partner = db.users.find(u => u.id === userId);
+            if (!partner) return;
+
+            // Mark incoming messages as read
+            let changed = false;
+            db.messages.forEach(m => {
+                if (m.senderId === userId && m.receiverId === currentUser.id && !m.read) {
+                    m.read = true;
+                    changed = true;
+                }
+            });
+            if (changed) saveState();
+
+            document.getElementById('active-chat-user-info').innerHTML = `
+                <img src="${partner.avatar}" class="w-9 h-9 rounded-full object-cover bg-slate-200 shrink-0">
+                <div class="min-w-0">
+                    <div class="font-bold text-sm truncate">${partner.name}</div>
+                    <div class="text-[11px] text-emerald-500 font-medium">● সক্রিয় আছেন</div>
+                </div>
+            `;
+            const callActions = document.getElementById('chat-call-actions');
+            callActions.classList.remove('hidden');
+            callActions.classList.add('flex');
+            document.getElementById('chat-input-form').classList.remove('hidden');
+
+            const box = document.getElementById('chat-messages-box');
+            const msgs = db.messages.filter(m =>
+                (m.senderId === currentUser.id && m.receiverId === userId) ||
+                (m.senderId === userId && m.receiverId === currentUser.id)
+            );
+
+            if (msgs.length === 0) {
+                box.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400">হ্যালো বলে আড্ডা শুরু করুন! 👋</div>`;
+            } else {
+                box.innerHTML = msgs.map(m => {
+                    const isMine = m.senderId === currentUser.id;
+                    if (m.type === 'call_log') {
+                        const isMissed = m.callStatus === 'missed' || m.callStatus === 'declined';
+                        const iconName = m.callType === 'video' ? 'video' : 'phone';
+                        return `
+                            <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
+                                <div class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm flex items-center gap-2.5 border ${isMissed ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400' : 'bg-white dark:bg-darkcard border-slate-200 dark:border-darkborder text-slate-700 dark:text-slate-200'}">
+                                    <div class="p-2 rounded-full ${isMissed ? 'bg-rose-500/15' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'}">
+                                        <i data-lucide="${iconName}" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold">${escapeHTML(m.text)}</div>
+                                        <div class="text-[10px] opacity-75">${formatTimeAgo(m.timestamp)}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
+                            <div class="max-w-[78%] px-4 py-2.5 rounded-2xl text-sm ${isMine ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-bl-sm'}">
+                                ${escapeHTML(m.text)}
+                            </div>
+                            <span class="text-[10px] text-slate-400 mt-1 px-1">${formatTimeAgo(m.timestamp)}</span>
+                        </div>
+                    `;
+                }).join('');
+                box.scrollTop = box.scrollHeight;
+            }
+            lucide.createIcons();
+        }
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            if (!activeChatUserId) return;
+            const input = document.getElementById('chat-message-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            db.messages.push({
+                id: 'm_' + Date.now(),
+                senderId: currentUser.id,
+                receiverId: activeChatUserId,
+                text,
+                timestamp: Date.now(),
+                read: false
+            });
+            input.value = '';
+            saveState();
+            openChatConversation(activeChatUserId);
+        }
+
+        // ================= NOTIFICATIONS =================
+        function pushNotification(targetUserId, actorId, type, text) {
+            const notification={id:'n_'+Date.now()+Math.random().toString(36).slice(2,6),userId:targetUserId,actorId,type,text,timestamp:Date.now(),read:false};
+            db.notifications.unshift(notification);
+            fs.collection('notifications').doc(notification.id).set(notification).catch(err=>showToast(firebaseErrorMessage(err),'error'));
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notifications-list');
+            const myNotifs = db.notifications.filter(n => n.userId === currentUser.id);
+
+            if (myNotifs.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">কোনো নতুন নোটিফিকেশন নেই।</div>`;
+                return;
+            }
+
+            list.innerHTML = myNotifs.map(n => {
+                const actor = db.users.find(u => u.id === n.actorId) || { name: 'কেউ একজন', avatar: '' };
+                const icons = {
+                    like: '<i data-lucide="heart" class="w-4 h-4 text-rose-500 fill-rose-500"></i>',
+                    comment: '<i data-lucide="message-circle" class="w-4 h-4 text-indigo-500"></i>',
+                    follow: '<i data-lucide="user-plus" class="w-4 h-4 text-emerald-500"></i>',
+                    share: '<i data-lucide="repeat-2" class="w-4 h-4 text-amber-500"></i>',
+                    call: '<i data-lucide="phone-call" class="w-4 h-4 text-emerald-500"></i>'
+                };
+                return `
+                    <div onclick="markNotifRead('${n.id}')" class="p-4 flex items-center justify-between gap-3 cursor-pointer transition ${n.read ? 'opacity-75' : 'bg-indigo-50/60 dark:bg-indigo-950/25'}">
+                        <div class="flex items-center gap-3">
+                            <div class="relative">
+                                <img src="${actor.avatar}" class="w-10 h-10 rounded-full object-cover bg-slate-200">
+                                <span class="absolute -bottom-1 -right-1 p-1 rounded-full bg-white dark:bg-darkcard shadow">${icons[n.type] || ''}</span>
+                            </div>
+                            <div>
+                                <p class="text-sm"><strong class="font-bold">${actor.name}</strong> ${n.text}</p>
+                                <span class="text-xs text-slate-400">${formatTimeAgo(n.timestamp)}</span>
+                            </div>
+                        </div>
+                        ${!n.read ? '<span class="w-2.5 h-2.5 rounded-full bg-indigo-600 shrink-0"></span>' : ''}
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function markNotifRead(id) {
+            const n = db.notifications.find(item => item.id === id);
+            if (n) n.read = true;
+            saveState();
+            renderNotifications();
+        }
+
+        function markAllNotificationsRead() {
+            db.notifications.forEach(n => {
+                if (n.userId === currentUser.id) n.read = true;
+            });
+            saveState();
+            renderNotifications();
+            showToast('সব নোটিফিকেশন পঠিত হয়েছে');
+        }
+
+        // ================= SEARCH & DISCOVERY =================
+        function handleSearchInput(val) {
+            searchQuery = val.trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (searchQuery) {
+                clearBtn.classList.remove('hidden');
+                if (currentView !== 'explore') {
+                    navigateTo('explore');
+                }
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            const exploreInput = document.getElementById('explore-search-input');
+            if (exploreInput && exploreInput.value !== val) exploreInput.value = val;
+            const globalInput = document.getElementById('global-search');
+            if (globalInput && globalInput.value !== val) globalInput.value = val;
+
+            renderExplore();
+        }
+
+        function clearSearch() {
+            handleSearchInput('');
+        }
+
+        function renderExplore() {
+            const usersGrid = document.getElementById('explore-users-grid');
+            const postsContainer = document.getElementById('explore-posts-container');
+
+            const filteredUsers = db.users.filter(u =>
+                u.id !== currentUser.id &&
+                !u.isSuspended &&
+                !(currentUser.blockedUsers || []).includes(u.id) &&
+                (!searchQuery || u.name.toLowerCase().includes(searchQuery) || u.username.toLowerCase().includes(searchQuery) || (u.bio || '').toLowerCase().includes(searchQuery))
+            );
+
+            usersGrid.innerHTML = filteredUsers.length ? filteredUsers.map(u => {
+                const isFollowing = currentUser.following.includes(u.id);
+                return `
+                    <div class="bg-white dark:bg-darkcard p-4 rounded-2xl border border-slate-200 dark:border-darkborder flex items-center justify-between gap-3">
+                        <div onclick="openProfile('${u.id}')" class="flex items-center gap-3 cursor-pointer min-w-0">
+                            <img src="${u.avatar}" class="w-11 h-11 rounded-full object-cover shrink-0 bg-slate-200">
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm truncate">${u.name}</div>
+                                <div class="text-xs text-slate-500 truncate">@${u.username}</div>
+                            </div>
+                        </div>
+                        <button onclick="toggleFollow('${u.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition ${isFollowing ? 'bg-slate-200 dark:bg-slate-800' : 'bg-indigo-600 text-white'}">
+                            ${isFollowing ? 'ফলোয়িং' : 'ফলো'}
+                        </button>
+                    </div>
+                `;
+            }).join('') : `<div class="col-span-2 text-sm text-slate-500 p-4 bg-white dark:bg-darkcard rounded-2xl border border-slate-200 dark:border-darkborder">কোনো ইউজার পাওয়া যায়নি।</div>`;
+
+            const filteredPosts = getVisiblePosts().filter(p => {
+                if (!searchQuery) return true;
+                const author = db.users.find(u => u.id === p.authorId);
+                return (p.content || '').toLowerCase().includes(searchQuery) || (author && author.name.toLowerCase().includes(searchQuery));
+            });
+
+            postsContainer.innerHTML = filteredPosts.length
+                ? filteredPosts.map(p => buildPostCardHTML(p)).join('')
+                : `<div class="text-sm text-slate-500 p-6 text-center bg-white dark:bg-darkcard rounded-2xl border border-slate-200 dark:border-darkborder">কোনো পোস্ট পাওয়া যায়নি।</div>`;
+
+            lucide.createIcons();
+        }
+
+        // ================= SAFETY, BLOCKING & ADMIN PANEL =================
+        function blockUser(targetId) {
+            if (targetId === currentUser.id) return;
+            const target = db.users.find(u => u.id === targetId);
+            if (!target) return;
+
+            if (!currentUser.blockedUsers) currentUser.blockedUsers = [];
+            const idx = currentUser.blockedUsers.indexOf(targetId);
+
+            if (idx === -1) {
+                currentUser.blockedUsers.push(targetId);
+                currentUser.following = currentUser.following.filter(id => id !== targetId);
+                target.followers = target.followers.filter(id => id !== currentUser.id);
+                showToast(`${target.name}-কে ব্লক করা হয়েছে।`, 'info');
+            } else {
+                currentUser.blockedUsers.splice(idx, 1);
+                showToast(`${target.name}-কে আনব্লক করা হয়েছে।`, 'success');
+            }
+            saveState();
+            refreshCurrentView();
+        }
+
+        function renderSafetyView() {
+            const list = document.getElementById('blocked-users-list');
+            const blockedIds = currentUser.blockedUsers || [];
+
+            if (blockedIds.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">আপনি কাউকে ব্লক করেননি।</div>`;
+                return;
+            }
+
+            list.innerHTML = blockedIds.map(id => {
+                const u = db.users.find(user => user.id === id);
+                if (!u) return '';
+                return `
+                    <div class="p-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <img src="${u.avatar}" class="w-10 h-10 rounded-full bg-slate-200">
+                            <div>
+                                <div class="font-bold text-sm">${u.name}</div>
+                                <div class="text-xs text-slate-500">@${u.username}</div>
+                            </div>
+                        </div>
+                        <button onclick="blockUser('${u.id}')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold">আনব্লক করুন</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openReportModal(postId) {
+            openModal(`
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-amber-600">পোস্ট রিপোর্ট করুন</h3>
+                        <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <p class="text-xs text-slate-500">এই পোস্টটি কেন অনুপযুক্ত বলে মনে করছেন তা নির্বাচন করুন:</p>
+                    <select id="report-reason-select" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">
+                        <option value="স্প্যাম বা বিভ্রান্তিকর তথ্য">স্প্যাম বা বিভ্রান্তিকর তথ্য</option>
+                        <option value="হয়রানি বা ঘৃণাত্মক বক্তব্য">হয়রানি বা ঘৃণাত্মক বক্তব্য</option>
+                        <option value="অনুপযুক্ত বা ক্ষতিকর কন্টেন্ট">অনুপযুক্ত বা ক্ষতিকর কন্টেন্ট</option>
+                    </select>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">বাতিল</button>
+                        <button onclick="submitReport('${postId}')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-600 text-white">রিপোর্ট জমা দিন</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        async function submitReport(postId) {
+            const reason = document.getElementById('report-reason-select').value;
+            const report = { id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), postId, reporterId: currentUser.id, reason, timestamp: Date.now(), status: 'open' };
+            try {
+                await fs.collection('reports').doc(report.id).set(report);
+                db.reports.unshift(report);
+                closeModal();
+                showToast('আপনার রিপোর্ট অ্যাডমিন প্যানেলে পাঠানো হয়েছে। ধন্যবাদ!', 'success');
+            } catch (err) {
+                showToast(firebaseErrorMessage(err), 'error');
+            }
+        }
+
+        function renderAdminPanel() {
+            if (!currentUser.isAdmin) {
+                navigateTo('feed');
+                return;
+            }
+
+            document.getElementById('admin-stats-summary').innerHTML = `
+                মোট ইউজার: ${toBengaliDigits(db.users.length)} • রিপোর্ট: ${toBengaliDigits(db.reports.length)}
+            `;
+
+            // Reports List
+            const reportsEl = document.getElementById('admin-reports-list');
+            if (db.reports.length === 0) {
+                reportsEl.innerHTML = `<div class="text-sm text-slate-500 py-4 text-center">কোনো অমীমাংসিত রিপোর্ট নেই।</div>`;
+            } else {
+                reportsEl.innerHTML = db.reports.map(r => {
+                    const post = db.posts.find(p => p.id === r.postId);
+                    const reporter = db.users.find(u => u.id === r.reporterId) || { name: 'ইউজার' };
+                    const postAuthor = post ? db.users.find(u => u.id === post.authorId) : null;
+
+                    return `
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-rose-600 dark:text-rose-400">কারণ: ${r.reason}</span>
+                                <span class="text-slate-400">রিপোর্টার: ${reporter.name}</span>
+                            </div>
+                            <p class="text-sm bg-white dark:bg-darkcard p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+                                ${post ? `<strong>${postAuthor?.name}:</strong> "${escapeHTML(post.content)}"` : '<em>পোস্টটি ইতিমধ্যে মুছে ফেলা হয়েছে</em>'}
+                            </p>
+                            <div class="flex justify-end gap-2 pt-1">
+                                <button onclick="dismissReport('${r.id}')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-semibold">রিপোর্ট বাতিল</button>
+                                ${post ? `<button onclick="deletePost('${post.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">পোস্ট মুছে ফেলুন</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Users Management List
+            const usersEl = document.getElementById('admin-users-list');
+            usersEl.innerHTML = db.users.map(u => `
+                <div class="py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <img src="${u.avatar}" class="w-9 h-9 rounded-full bg-slate-200">
+                        <div>
+                            <div class="font-bold text-sm flex items-center gap-1.5">
+                                <span>${u.name}</span>
+                                ${u.isAdmin ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500">অ্যাডমিন</span>' : ''}
+                                ${u.isSuspended ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-500">স্থগিত</span>' : ''}
+                            </div>
+                            <div class="text-xs text-slate-500">@${u.username} • ${u.email}</div>
+                        </div>
+                    </div>
+                    ${u.id !== currentUser.id ? `
+                        <button onclick="toggleSuspendUser('${u.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${u.isSuspended ? 'bg-emerald-600 text-white' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-600'}">
+                            ${u.isSuspended ? 'সক্রিয় করুন' : 'স্থগিত করুন'}
+                        </button>
+                    ` : '<span class="text-xs text-slate-400">আপনি</span>'}
+                </div>
+            `).join('');
+        }
+
+        async function dismissReport(reportId) {
+            if (!currentUser?.isAdmin) return;
+            try {
+                await fs.collection('reports').doc(reportId).delete();
+                db.reports = db.reports.filter(r => r.id !== reportId);
+                renderAdminPanel();
+                showToast('রিপোর্টটি বাতিল করা হয়েছে।');
+            } catch (err) { showToast(firebaseErrorMessage(err), 'error'); }
+        }
+
+        async function toggleSuspendUser(userId) {
+            if (!currentUser?.isAdmin || userId === currentUser.id) return;
+            const u = db.users.find(item => item.id === userId);
+            if (!u) return;
+            const next = !u.isSuspended;
+            try {
+                await fs.collection('users').doc(userId).update({ isSuspended: next });
+                u.isSuspended = next;
+                renderAdminPanel();
+                showToast(next ? `${u.name}-এর অ্যাকাউন্ট স্থগিত করা হয়েছে।` : `${u.name}-এর অ্যাকাউন্ট পুনরায় সক্রিয় করা হয়েছে।`);
+            } catch (err) { showToast(firebaseErrorMessage(err), 'error'); }
+        }
+
+        // ================= SIDEBAR & BADGES =================
+        function renderRightSidebar() {
+            const list = document.getElementById('suggested-users-list');
+            const suggestions = db.users.filter(u =>
+                u.id !== currentUser.id &&
+                !u.isSuspended &&
+                !(currentUser.blockedUsers || []).includes(u.id) &&
+                !currentUser.following.includes(u.id)
+            ).slice(0, 4);
+
+            if (suggestions.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-500">আপনি সবাইকে ফলো করছেন! 🎉</p>`;
+            } else {
+                list.innerHTML = suggestions.map(u => `
+                    <div class="flex items-center justify-between gap-2">
+                        <div onclick="openProfile('${u.id}')" class="flex items-center gap-2.5 cursor-pointer min-w-0">
+                            <img src="${u.avatar}" class="w-9 h-9 rounded-full object-cover shrink-0 bg-slate-200">
+                            <div class="min-w-0">
+                                <div class="font-semibold text-sm truncate hover:underline">${u.name}</div>
+                                <div class="text-xs text-slate-500 truncate">@${u.username}</div>
+                            </div>
+                        </div>
+                        <button onclick="toggleFollow('${u.id}')" class="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition shrink-0">
+                            ফলো
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateBadgesAndStats() {
+            if (!currentUser) return;
+
+            // Unread Notifications
+            const unreadNotifs = db.notifications.filter(n => n.userId === currentUser.id && !n.read).length;
+            const dNotif = document.getElementById('desktop-notif-badge');
+            const mNotif = document.getElementById('mobile-notif-badge');
+            if (unreadNotifs > 0) {
+                dNotif.textContent = toBengaliDigits(unreadNotifs);
+                mNotif.textContent = toBengaliDigits(unreadNotifs);
+                dNotif.classList.remove('hidden');
+                mNotif.classList.remove('hidden');
+            } else {
+                dNotif.classList.add('hidden');
+                mNotif.classList.add('hidden');
+            }
+
+            // Unread Messages
+            const unreadMsgs = db.messages.filter(m => m.receiverId === currentUser.id && !m.read).length;
+            const dMsg = document.getElementById('desktop-msg-badge');
+            const mMsg = document.getElementById('mobile-msg-badge');
+            if (unreadMsgs > 0) {
+                dMsg.textContent = toBengaliDigits(unreadMsgs);
+                mMsg.textContent = toBengaliDigits(unreadMsgs);
+                dMsg.classList.remove('hidden');
+                mMsg.classList.remove('hidden');
+            } else {
+                dMsg.classList.add('hidden');
+                mMsg.classList.add('hidden');
+            }
+
+            // Admin Reports Badge
+            const rBadge = document.getElementById('admin-report-badge');
+            if (rBadge) rBadge.textContent = toBengaliDigits(db.reports.length);
+
+            // Platform Stats
+            document.getElementById('stat-total-users').textContent = toBengaliDigits(db.users.length);
+            document.getElementById('stat-total-posts').textContent = toBengaliDigits(db.posts.length);
+        }
+
+        function openMobileMoreMenu() {
+            openModal(`
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-darkborder">
+                        <h3 class="font-bold text-base">মেনু ও সেটিংস</h3>
+                        <button onclick="closeModal()" class="p-1 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <button onclick="closeModal(); navigateTo('notifications')" class="w-full p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 text-sm font-semibold">
+                        <i data-lucide="bell" class="w-5 h-5 text-indigo-500"></i>
+                        <span>নোটিফিকেশন</span>
+                    </button>
+                    <button onclick="closeModal(); navigateTo('safety')" class="w-full p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 text-sm font-semibold">
+                        <i data-lucide="shield-alert" class="w-5 h-5 text-rose-500"></i>
+                        <span>নিরাপত্তা ও ব্লক লিস্ট</span>
+                    </button>
+                    ${currentUser.isAdmin ? `
+                        <button onclick="closeModal(); navigateTo('admin')" class="w-full p-3 rounded-xl hover:bg-amber-50 dark:hover:bg-amber-950/30 flex items-center gap-3 text-sm font-semibold text-amber-600">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            <span>অ্যাডমিন প্যানেল</span>
+                        </button>
+                    ` : ''}
+                    <button onclick="closeModal(); handleLogout()" class="w-full p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 flex items-center gap-3 text-sm font-semibold">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                        <span>লগআউট করুন</span>
+                    </button>
+                </div>
+            `);
+        }
+
+        function refreshCurrentView() {
+            if (currentView === 'feed') renderFeed();
+            else if (currentView === 'profile') renderProfile(viewedProfileId || currentUser.id);
+            else if (currentView === 'explore') renderExplore();
+            else if (currentView === 'safety') renderSafetyView();
+            else if (currentView === 'admin') renderAdminPanel();
+        }
+
+        // ================= AUDIO & VIDEO CALLING ENGINE =================
+        function playRingTone() {
+            stopRingTone();
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                audioCtx = new AudioContextClass();
+                const beep = () => {
+                    if (!audioCtx || !activeCall || activeCall.status === 'connected') return;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(480, audioCtx.currentTime + 0.15);
+                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.6);
+                };
+                beep();
+                ringInterval = setInterval(beep, 2000);
+            } catch (e) {
+                // Ignore audio autoplay block if user hasn't interacted
+            }
+        }
+
+        function stopRingTone() {
+            if (ringInterval) {
+                clearInterval(ringInterval);
+                ringInterval = null;
+            }
+            if (audioCtx) {
+                audioCtx.close().catch(() => {});
+                audioCtx = null;
+            }
+        }
+
+        function formatCallDuration(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            const mm = String(mins).padStart(2, '0');
+            const ss = String(secs).padStart(2, '0');
+            return `${toBengaliDigits(mm)}:${toBengaliDigits(ss)}`;
+        }
+
+        function formatCallDurationReadable(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            if (mins > 0) {
+                return `${toBengaliDigits(mins)} মিনিট ${toBengaliDigits(secs)} সেকেন্ড`;
+            }
+            return `${toBengaliDigits(secs)} সেকেন্ড`;
+        }
+
+        function initiateCall(partnerId, type = 'audio') {
+            if (!partnerId || partnerId === currentUser.id) return;
+            const partner = db.users.find(u => u.id === partnerId);
+            if (!partner) return;
+
+            if ((currentUser.blockedUsers || []).includes(partnerId)) {
+                showToast('ব্লক করা ইউজারকে কল করা যাবে না।', 'error');
+                return;
+            }
+
+            activeCall = {
+                partnerId,
+                type, // 'audio' | 'video'
+                direction: 'outgoing',
+                status: 'ringing', // 'ringing' | 'connected'
+                seconds: 0,
+                isMuted: false,
+                isCameraOff: type === 'audio',
+                isSpeakerOn: true
+            };
+
+            renderCallModal();
+            playRingTone();
+
+            // Simulate partner picking up the call after 3.2 seconds
+            callConnectTimeout = setTimeout(() => {
+                if (activeCall && activeCall.status === 'ringing') {
+                    connectActiveCall();
+                }
+            }, 3200);
+        }
+
+        function simulateIncomingCallFromActive() {
+            if (!activeChatUserId) return;
+            triggerIncomingCall(activeChatUserId, Math.random() > 0.5 ? 'video' : 'audio');
+        }
+
+        function triggerIncomingCall(partnerId, type = 'video') {
+            const partner = db.users.find(u => u.id === partnerId);
+            if (!partner || activeCall) return;
+
+            activeCall = {
+                partnerId,
+                type,
+                direction: 'incoming',
+                status: 'ringing',
+                seconds: 0,
+                isMuted: false,
+                isCameraOff: type === 'audio',
+                isSpeakerOn: true
+            };
+
+            renderCallModal();
+            playRingTone();
+        }
+
+        function acceptIncomingCall() {
+            if (!activeCall) return;
+            connectActiveCall();
+        }
+
+        function connectActiveCall() {
+            if (!activeCall) return;
+            stopRingTone();
+            activeCall.status = 'connected';
+            activeCall.seconds = 0;
+            renderCallModal();
+
+            callTimerInterval = setInterval(() => {
+                if (!activeCall) return;
+                activeCall.seconds += 1;
+                const timerEl = document.getElementById('active-call-timer');
+                if (timerEl) {
+                    timerEl.textContent = formatCallDuration(activeCall.seconds);
+                }
+            }, 1000);
+        }
+
+        function toggleCallMute() {
+            if (!activeCall) return;
+            activeCall.isMuted = !activeCall.isMuted;
+            renderCallModal();
+        }
+
+        function toggleCallCamera() {
+            if (!activeCall) return;
+            activeCall.isCameraOff = !activeCall.isCameraOff;
+            renderCallModal();
+        }
+
+        function toggleCallSpeaker() {
+            if (!activeCall) return;
+            activeCall.isSpeakerOn = !activeCall.isSpeakerOn;
+            renderCallModal();
+        }
+
+        function endCall(wasDeclined = false) {
+            if (!activeCall) return;
+            stopRingTone();
+            if (callConnectTimeout) clearTimeout(callConnectTimeout);
+            if (callTimerInterval) clearInterval(callTimerInterval);
+
+            const { partnerId, type, direction, status, seconds } = activeCall;
+            const callLabel = type === 'video' ? 'ভিডিও কল' : 'অডিও কল';
+
+            let logText = '';
+            let callStatus = 'completed';
+
+            if (status === 'connected' && seconds > 0) {
+                logText = `${callLabel} • ${formatCallDurationReadable(seconds)}`;
+                callStatus = 'completed';
+            } else if (wasDeclined) {
+                logText = direction === 'incoming' ? `প্রত্যাখ্যাত ${callLabel}` : `কল রিসিভ করা হয়নি (${callLabel})`;
+                callStatus = 'declined';
+            } else {
+                logText = direction === 'incoming' ? `মিসড ${callLabel}` : `বাতিলকৃত ${callLabel}`;
+                callStatus = 'missed';
+            }
+
+            // Record call log into chat history
+            db.messages.push({
+                id: 'm_call_' + Date.now(),
+                senderId: direction === 'outgoing' ? currentUser.id : partnerId,
+                receiverId: direction === 'outgoing' ? partnerId : currentUser.id,
+                type: 'call_log',
+                callType: type,
+                callStatus,
+                text: logText,
+                timestamp: Date.now(),
+                read: true
+            });
+
+            if (direction === 'outgoing') {
+                pushNotification(partnerId, currentUser.id, 'call', `আপনাকে একটি ${callLabel} করেছিলেন।`);
+            }
+
+            saveState();
+
+            activeCall = null;
+            const overlay = document.getElementById('call-overlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+
+            if (currentView === 'messages' && activeChatUserId === partnerId) {
+                openChatConversation(partnerId);
+                renderMessagesView();
+            }
+            showToast(logText);
+        }
+
+        function renderCallModal() {
+            if (!activeCall) return;
+            const overlay = document.getElementById('call-overlay');
+            const container = document.getElementById('call-container');
+            const partner = db.users.find(u => u.id === activeCall.partnerId);
+            if (!partner) return;
+
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+
+            const isVideo = activeCall.type === 'video';
+            const isConnected = activeCall.status === 'connected';
+            const isIncomingRinging = activeCall.direction === 'incoming' && !isConnected;
+
+            const statusText = isConnected
+                ? `<span id="active-call-timer" class="text-emerald-400 font-mono font-bold text-base">${formatCallDuration(activeCall.seconds)}</span>`
+                : `<span class="text-indigo-300 animate-pulse font-medium">${isIncomingRinging ? (isVideo ? 'ইনকামিং ভিডিও কল...' : 'ইনকামিং অডিও কল...') : 'রিং হচ্ছে...'}</span>`;
+
+            container.innerHTML = `
+                <!-- Simulated Video Background (when video call is active and camera is on) -->
+                ${isVideo && isConnected && !activeCall.isCameraOff ? `
+                    <div class="absolute inset-0 z-0">
+                        <img src="${partner.cover}" alt="Video stream" class="w-full h-full object-cover opacity-55">
+                        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-transparent to-slate-950/90"></div>
+                    </div>
+                ` : `
+                    <div class="absolute inset-0 bg-gradient-to-b from-indigo-950/50 via-slate-900 to-slate-950 z-0"></div>
+                `}
+
+                <!-- Top Call Bar -->
+                <div class="relative z-10 p-5 flex items-center justify-between">
+                    <div class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-white/10 backdrop-blur">
+                        <i data-lucide="${isVideo ? 'video' : 'phone'}" class="w-3.5 h-3.5 text-indigo-400"></i>
+                        <span>${isVideo ? 'আড্ডা ভিডিও কল' : 'আড্ডা অডিও কল'}</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400 flex items-center gap-1">
+                        <i data-lucide="lock" class="w-3 h-3 text-emerald-400"></i> এন্ড-টু-এন্ড এনক্রিপ্টেড
+                    </span>
+                </div>
+
+                <!-- Center Participant Avatar & Status -->
+                <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 text-center my-4">
+                    <div class="relative mb-5">
+                        ${!isConnected ? `<div class="absolute inset-0 rounded-full bg-indigo-500/40 call-pulse-ring"></div>` : ''}
+                        <img src="${partner.avatar}" alt="${partner.name}" class="w-28 h-28 rounded-full object-cover border-4 border-white/20 shadow-2xl relative z-10 bg-slate-800">
+                    </div>
+                    <h3 class="text-2xl font-bold tracking-tight">${partner.name}</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">@${partner.username}</p>
+                    <div class="mt-3">${statusText}</div>
+                    ${activeCall.isMuted ? `<span class="mt-2 px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-xs font-medium">মাইক্রোফোন মিউট করা আছে</span>` : ''}
+                </div>
+
+                <!-- Self-View Picture-in-Picture (Video Call) -->
+                ${isVideo && isConnected ? `
+                    <div class="absolute bottom-28 right-5 z-20 w-24 h-32 rounded-2xl overflow-hidden border-2 border-white/25 bg-slate-800 shadow-xl flex items-center justify-center">
+                        ${!activeCall.isCameraOff ? `
+                            <img src="${currentUser.avatar}" alt="You" class="w-full h-full object-cover">
+                            <span class="absolute bottom-1 left-1.5 text-[10px] bg-black/60 px-1.5 rounded">আপনি</span>
+                        ` : `
+                            <div class="text-center p-2">
+                                <i data-lucide="video-off" class="w-5 h-5 mx-auto text-slate-400 mb-1"></i>
+                                <span class="text-[10px] text-slate-400">ক্যামেরা বন্ধ</span>
+                            </div>
+                        `}
+                    </div>
+                ` : ''}
+
+                <!-- Bottom Call Controls -->
+                <div class="relative z-10 p-6 bg-slate-950/60 backdrop-blur-md border-t border-white/10">
+                    ${isIncomingRinging ? `
+                        <div class="flex items-center justify-center gap-8">
+                            <button onclick="endCall(true)" class="flex flex-col items-center gap-1.5 group">
+                                <div class="w-14 h-14 rounded-full bg-rose-600 group-hover:bg-rose-500 flex items-center justify-center shadow-lg shadow-rose-600/30 transition">
+                                    <i data-lucide="phone-off" class="w-6 h-6"></i>
+                                </div>
+                                <span class="text-xs font-semibold text-rose-300">কাটুন</span>
+                            </button>
+                            <button onclick="acceptIncomingCall()" class="flex flex-col items-center gap-1.5 group">
+                                <div class="w-14 h-14 rounded-full bg-emerald-600 group-hover:bg-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-600/30 transition animate-bounce">
+                                    <i data-lucide="${isVideo ? 'video' : 'phone'}" class="w-6 h-6"></i>
+                                </div>
+                                <span class="text-xs font-semibold text-emerald-300">রিসিভ করুন</span>
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="flex items-center justify-center gap-4 sm:gap-5">
+                            <button onclick="toggleCallMute()" title="${activeCall.isMuted ? 'আনমিউট' : 'মিউট'}" class="w-12 h-12 rounded-full flex items-center justify-center transition ${activeCall.isMuted ? 'bg-white text-slate-900' : 'bg-white/15 hover:bg-white/25 text-white'}">
+                                <i data-lucide="${activeCall.isMuted ? 'mic-off' : 'mic'}" class="w-5 h-5"></i>
+                            </button>
+
+                            ${isVideo ? `
+                                <button onclick="toggleCallCamera()" title="ক্যামেরা অন/অফ" class="w-12 h-12 rounded-full flex items-center justify-center transition ${activeCall.isCameraOff ? 'bg-white text-slate-900' : 'bg-white/15 hover:bg-white/25 text-white'}">
+                                    <i data-lucide="${activeCall.isCameraOff ? 'video-off' : 'video'}" class="w-5 h-5"></i>
+                                </button>
+                            ` : ''}
+
+                            <button onclick="toggleCallSpeaker()" title="স্পিকার" class="w-12 h-12 rounded-full flex items-center justify-center transition ${activeCall.isSpeakerOn ? 'bg-indigo-600 text-white' : 'bg-white/15 hover:bg-white/25 text-white'}">
+                                <i data-lucide="${activeCall.isSpeakerOn ? 'volume-2' : 'volume-x'}" class="w-5 h-5"></i>
+                            </button>
+
+                            <button onclick="endCall(false)" title="কল কাটুন" class="w-14 h-14 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-600/30 transition">
+                                <i data-lucide="phone-off" class="w-6 h-6"></i>
+                            </button>
+                        </div>
+                    `}
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // Initial Boot: restore Firebase session and keep the app authenticated across refreshes.
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            fbAuth.onAuthStateChanged(async user => {
+                if (!user) { currentUser=null; firebaseReady=false; document.getElementById('main-app').classList.add('hidden'); document.getElementById('auth-screen').classList.remove('hidden'); return; }
+                try { await loadFirebaseState(user.uid); }
+                catch(err) { console.error(err); showToast(firebaseErrorMessage(err),'error'); }
+            });
+        });
+    </script>
+</body>
+</html>
