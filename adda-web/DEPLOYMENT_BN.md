@@ -22,3 +22,7 @@ Workflow চালালে এটি:
 ## Admin নিরাপত্তা
 
 Admin access Firebase Authentication custom claim `admin: true` দিয়ে নির্ধারিত হয়। সাধারণ ব্যবহারকারী নিজের account বা Firestore document থেকে admin হতে পারবে না। প্রথম admin-কে trusted Firebase Admin SDK দিয়ে custom claim দিতে হবে; কোনো সাধারণ account-কে অনুমান করে admin করা যাবে না।
+
+## প্রথম Admin নির্ধারণ
+
+প্রথম Admin account নিজে থেকে তৈরি হবে না—এটি নিরাপত্তার জন্য। Firebase Console → Authentication → Users থেকে নির্দিষ্ট account-এর UID কপি করুন। এরপর GitHub → Actions → **Bootstrap Adda Admin** → Run workflow-তে সেই UID দিন। একই `ADDA_FIREBASE_SERVICE_ACCOUNT_JSON` secret ব্যবহৃত হবে। ওই account-কে Admin claim দেওয়ার পর ব্যবহারকারীকে Adda থেকে sign out করে আবার sign in করতে হবে। অন্য কোনো account-কে Admin করার আগে UID ভালোভাবে যাচাই করুন।
