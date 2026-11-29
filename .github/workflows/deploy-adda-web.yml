@@ -2,6 +2,12 @@ name: Deploy Adda Web to Firebase
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'adda-web/**'
+      - '.github/workflows/deploy-adda-web.yml'
 
 permissions:
   contents: read
