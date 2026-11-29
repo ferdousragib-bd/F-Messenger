@@ -8,7 +8,7 @@ Adda Web-এর Firebase project ID: `adda-social-bab85`।
 
 1. Firebase Console-এ `adda-social-bab85` project খুলুন।
 2. Google Cloud IAM & Admin থেকে একটি service account তৈরি করুন।
-3. Service account-কে Firebase Hosting deploy এবং Cloud Firestore rules deploy করার প্রয়োজনীয় permission দিন।
+3. Service account-কে এই role/permission দিন: **Firebase Hosting Admin** (`roles/firebasehosting.admin`), **Firebase Rules Admin** (`roles/firebaserules.admin`), **Cloud Datastore User** (`roles/datastore.user`) এবং প্রথম Admin bootstrap করতে চাইলে **Firebase Authentication Admin** (`roles/firebaseauth.admin`)।
 4. JSON key তৈরি করে সম্পূর্ণ JSON GitHub repository-এর **Settings → Secrets and variables → Actions → New repository secret**-এ যোগ করুন।
 5. Secret-এর নাম হুবহু লিখুন: `ADDA_FIREBASE_SERVICE_ACCOUNT_JSON`।
 
