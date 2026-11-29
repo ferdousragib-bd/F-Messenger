@@ -617,6 +617,10 @@
                 fs.collection('notifications').where('userId', '==', uid).get(),
                 fs.collection('likes').get(), fs.collection('comments').get(), reportsQuery
             ]);
+            const ownUserDoc = usersSnap.docs.find(d => d.id === uid);
+            if (ownUserDoc && ownUserDoc.data().email) {
+                await fs.collection('users').doc(uid).update({ email: firebase.firestore.FieldValue.delete() });
+            }
             const users = usersSnap.docs.map(d => ({ id: d.id, ...d.data(), email: '', isAdmin: false }));
             const posts = postsSnap.docs.map(d => ({ id: d.id, likes: [], comments: [], ...d.data() }));
             likesSnap.docs.forEach(d => { const x=d.data(); const p=posts.find(p=>p.id===x.postId); if(p && !p.likes.includes(x.userId)) p.likes.push(x.userId); });
