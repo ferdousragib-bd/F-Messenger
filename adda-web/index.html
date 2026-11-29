@@ -1383,28 +1383,35 @@
             lucide.createIcons();
         }
 
-        function toggleFollow(targetUserId) {
+        async function toggleFollow(targetUserId) {
             if (targetUserId === currentUser.id) return;
             const targetUser = db.users.find(u => u.id === targetUserId);
             if (!targetUser) return;
 
             const idx = currentUser.following.indexOf(targetUserId);
-            if (idx === -1) {
-                currentUser.following.push(targetUserId);
-                if (!targetUser.followers.includes(currentUser.id)) {
-                    targetUser.followers.push(currentUser.id);
+            const shouldFollow = idx === -1;
+            try {
+                await fs.collection('users').doc(targetUserId).update({
+                    followers: shouldFollow
+                        ? firebase.firestore.FieldValue.arrayUnion(currentUser.id)
+                        : firebase.firestore.FieldValue.arrayRemove(currentUser.id)
+                });
+                if (shouldFollow) {
+                    currentUser.following.push(targetUserId);
+                    targetUser.followers = [...new Set([...(targetUser.followers || []), currentUser.id])];
+                    pushNotification(targetUserId, currentUser.id, 'follow', 'আপনাকে ফলো করা শুরু করেছেন।');
+                    showToast(`${targetUser.name}-কে ফলো করছেন`, 'success');
+                } else {
+                    currentUser.following.splice(idx, 1);
+                    targetUser.followers = (targetUser.followers || []).filter(id => id !== currentUser.id);
+                    showToast(`${targetUser.name}-কে আনফলো করেছেন`);
                 }
-                pushNotification(targetUserId, currentUser.id, 'follow', 'আপনাকে ফলো করা শুরু করেছেন।');
-                showToast(`${targetUser.name}-কে ফলো করছেন`, 'success');
-            } else {
-                currentUser.following.splice(idx, 1);
-                targetUser.followers = targetUser.followers.filter(id => id !== currentUser.id);
-                showToast(`${targetUser.name}-কে আনফলো করেছেন`);
+                await saveState();
+                refreshCurrentView();
+                renderRightSidebar();
+            } catch (err) {
+                showToast(firebaseErrorMessage(err), 'error');
             }
-
-            saveState();
-            refreshCurrentView();
-            renderRightSidebar();
         }
 
         function toggleProfilePrivacy() {
