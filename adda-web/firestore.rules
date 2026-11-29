@@ -20,7 +20,10 @@ service cloud.firestore {
         && (!('isSuspended' in request.resource.data) || request.resource.data.isSuspended == false);
       allow update: if signedIn() && request.auth.uid == uid
         && !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['isAdmin', 'admin', 'role', 'uid', 'email', 'password', 'isSuspended']);
+          .hasAny(['isAdmin', 'admin', 'role', 'uid', 'password', 'isSuspended'])
+        // A user may remove a legacy email field, but can never add or change it.
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['email'])
+          || !('email' in request.resource.data));
       // Only a trusted administrator claim can suspend another account.
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isSuspended'])
