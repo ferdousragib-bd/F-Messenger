@@ -38,6 +38,10 @@ jobs:
           printf '%s' "$ADDA_FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/adda-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/adda-service-account.json" >> "$GITHUB_ENV"
 
+      - name: Verify deployment service account identity (email only)
+        run: |
+          node -e 'const fs=require("fs"); const a=JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS,"utf8")); if (!a.client_email) throw new Error("Service account client_email is missing"); console.log("Deployment service account:", a.client_email); console.log("Service account project:", a.project_id || "not specified");'
+
       - name: Install Firebase Admin SDK for the one-time privacy migration
         working-directory: adda-web
         run: npm install --no-save firebase-admin
