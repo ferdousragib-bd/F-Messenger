@@ -119,9 +119,11 @@ service cloud.firestore {
         && request.resource.data.senderId == request.auth.uid
         && request.resource.data.receiverId is string
         && request.resource.data.receiverId != request.auth.uid
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.receiverId))
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0
-        && request.resource.data.text.size() <= 5000;
+        && request.resource.data.text.size() <= 5000
+        && request.resource.data.timestamp is number;
       allow update: if signedIn() &&
         ((resource.data.senderId == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
@@ -143,7 +145,8 @@ service cloud.firestore {
         && request.resource.data.text is string
         && request.resource.data.text.size() <= 500
         && request.resource.data.timestamp is number
-        && request.resource.data.read == false;
+        && request.resource.data.read == false
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.userId));
       allow update: if signedIn()
         && resource.data.userId == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
