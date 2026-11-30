@@ -642,7 +642,7 @@
             commentsSnap.docs.forEach(d => { const x=d.data(); const p=posts.find(p=>p.id===x.postId); if(p) p.comments.push({id:d.id,userId:x.userId,text:x.text,timestamp:x.timestamp}); });
             const messages = [...sentSnap.docs, ...receivedSnap.docs].reduce((a,d)=>{ if(!a.some(x=>x.id===d.id)) a.push({id:d.id,...d.data()}); return a; },[]).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
             db = { users, posts: posts.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)), messages, notifications: noticesSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)), reports: reportsSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)) };
-            currentUser = users.find(u=>u.id===uid) || {id:uid,uid,name:fbAuth.currentUser.displayName||'ব্যবহারকারী',email:fbAuth.currentUser.email,username:uid,avatar:`https://api.dicebear.com/7.x/avataaars/svg?seed=${uid}`,bio:'',followers:[],following:[],blockedUsers:[]};
+            currentUser = users.find(u=>u.id===uid) || {id:uid,uid,name:fbAuth.currentUser.displayName||'ব্যবহারকারী',email:fbAuth.currentUser.email,username:uid,avatar:`https://api.dicebear.com/7.x/avataaars/svg?seed=${uid}`,cover:'',bio:'',isPrivate:false,isSuspended:false,followers:[],following:[],blockedUsers:[],createdAt:Date.now()};
             currentUser.email = fbAuth.currentUser.email;
             currentUser.isAdmin = token.claims.admin === true;
             if(currentUser.isSuspended){await fbAuth.signOut();throw new Error('এই অ্যাকাউন্টটি স্থগিত করা হয়েছে।');}
@@ -796,6 +796,7 @@
             if (!/^[a-z0-9_]{3,24}$/.test(username)) { showToast('ইউজারনেম ৩-২৪ অক্ষরের ইংরেজি অক্ষর, সংখ্যা বা _ হতে হবে।','error'); return; }
             if (!email.includes('@')) { showToast('সঠিক ইমেইল ঠিকানা দিন।','error'); return; }
             let newlyCreatedAuthUser=null;
+            let profileCreated=false;
             try {
                 const cred = await fbAuth.createUserWithEmailAndPassword(email,password);
                 newlyCreatedAuthUser=cred.user;
@@ -808,10 +809,12 @@
                     tx.set(usernameRef,{uid,createdAt:Date.now()});
                     tx.set(fs.collection('users').doc(uid),profile);
                 });
+                profileCreated=true;
                 await loadFirebaseState(uid);
                 showToast('Firebase অ্যাকাউন্ট তৈরি হয়েছে!','success');
             } catch(err) {
-                if(newlyCreatedAuthUser){try{await newlyCreatedAuthUser.delete();}catch(_){} }
+                // Only remove the new Auth account if the Firestore profile transaction never committed.
+                if(newlyCreatedAuthUser && !profileCreated){try{await newlyCreatedAuthUser.delete();}catch(_){} }
                 showToast(firebaseErrorMessage(err),'error');
             }
         }
