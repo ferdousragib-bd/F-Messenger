@@ -28,6 +28,20 @@
 ## Admin নিরাপত্তা
 কোনো signup form বা client-side profile field থেকে Admin হওয়া যায় না। Admin claim শুধু trusted Firebase Admin SDK environment থেকে project owner সেট করবেন। Service-account private key, password বা OTP কাউকে দেবেন না।
 
+প্রথম Admin নির্ধারণ করতে Firebase Authentication থেকে সেই ব্যক্তির UID সংগ্রহ করুন। তারপর service-account JSON-কে `GOOGLE_APPLICATION_CREDENTIALS` environment variable-এ রেখে এই ফোল্ডার থেকে চালান:
+
+```bash
+node scripts/set-admin-claim.cjs FIREBASE_AUTH_UID
+```
+
+Admin access বাতিল করতে:
+
+```bash
+node scripts/set-admin-claim.cjs FIREBASE_AUTH_UID --revoke
+```
+
+কোনো UID অনুমান করে ব্যবহার করবেন না। Claim পরিবর্তনের পর সংশ্লিষ্ট ব্যবহারকারীকে sign out করে আবার sign in করতে হবে।
+
 ## Firestore collections
 - `users/{uid}`
 - `usernames/{username}`
