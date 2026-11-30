@@ -613,38 +613,56 @@
             }
         }
         async function loadFirebaseState(uid) {
-            const token = await fbAuth.currentUser.getIdTokenResult(true);
-            const reportsQuery = token.claims.admin === true ? fs.collection('reports').get() : Promise.resolve({ docs: [] });
+            const authUser = fbAuth.currentUser;
+            if (!authUser || authUser.uid !== uid) throw new Error('Firebase session যাচাই করা যায়নি। আবার Login করুন।');
+            // Authentication success must not be cancelled by an unrelated collection read.
+            const token = await authUser.getIdTokenResult();
+            const safeGet = async (label, query) => {
+                try { return await query.get(); }
+                catch (err) { console.error('Adda data load failed (' + label + '):', err); return { docs: [] }; }
+            };
+            let ownProfile = null;
+            try {
+                const ownSnap = await fs.collection('users').doc(uid).get();
+                if (ownSnap.exists) ownProfile = ownSnap.data();
+            } catch (err) { console.error('Own profile load failed:', err); }
             const [usersSnap, postsSnap, sentSnap, receivedSnap, noticesSnap, likesSnap, commentsSnap, reportsSnap] = await Promise.all([
-                fs.collection('users').get(), fs.collection('posts').get(),
-                fs.collection('messages').where('senderId', '==', uid).get(),
-                fs.collection('messages').where('receiverId', '==', uid).get(),
-                fs.collection('notifications').where('userId', '==', uid).get(),
-                fs.collection('likes').get(), fs.collection('comments').get(), reportsQuery
+                safeGet('users', fs.collection('users')),
+                safeGet('posts', fs.collection('posts')),
+                safeGet('sent messages', fs.collection('messages').where('senderId', '==', uid)),
+                safeGet('received messages', fs.collection('messages').where('receiverId', '==', uid)),
+                safeGet('notifications', fs.collection('notifications').where('userId', '==', uid)),
+                safeGet('likes', fs.collection('likes')),
+                safeGet('comments', fs.collection('comments')),
+                token.claims.admin === true ? safeGet('reports', fs.collection('reports')) : Promise.resolve({ docs: [] })
             ]);
-            const ownUserDoc = usersSnap.docs.find(d => d.id === uid);
-            if (ownUserDoc && ownUserDoc.data().email) {
-                await fs.collection('users').doc(uid).update({ email: firebase.firestore.FieldValue.delete() });
-            }
             const users = usersSnap.docs.map(d => {
                 const data = { ...d.data() };
                 delete data.email; delete data.password; delete data.admin; delete data.role; delete data.isAdmin;
                 return { id: d.id, ...data, email: '', isAdmin: false };
             });
+            let ownUser = users.find(u => u.id === uid);
+            if (!ownUser && ownProfile) {
+                const data = { ...ownProfile };
+                delete data.email; delete data.password; delete data.admin; delete data.role; delete data.isAdmin;
+                ownUser = { id: uid, ...data, email: '', isAdmin: false };
+                users.push(ownUser);
+            }
             const posts = postsSnap.docs.map(d => ({ id: d.id, likes: [], comments: [], ...d.data() }));
             likesSnap.docs.forEach(d => { const x=d.data(); const p=posts.find(p=>p.id===x.postId); if(p && !p.likes.includes(x.userId)) p.likes.push(x.userId); });
             commentsSnap.docs.forEach(d => { const x=d.data(); const p=posts.find(p=>p.id===x.postId); if(p) p.comments.push({id:d.id,userId:x.userId,text:x.text,timestamp:x.timestamp}); });
             const messages = [...sentSnap.docs, ...receivedSnap.docs].reduce((a,d)=>{ if(!a.some(x=>x.id===d.id)) a.push({id:d.id,...d.data()}); return a; },[]).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
             db = { users, posts: posts.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)), messages, notifications: noticesSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)), reports: reportsSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)) };
-            currentUser = users.find(u=>u.id===uid) || {id:uid,uid,name:fbAuth.currentUser.displayName||'ব্যবহারকারী',email:fbAuth.currentUser.email,username:uid,avatar:`https://api.dicebear.com/7.x/avataaars/svg?seed=${uid}`,cover:'',bio:'',isPrivate:false,isSuspended:false,followers:[],following:[],blockedUsers:[],createdAt:Date.now()};
-            currentUser.email = fbAuth.currentUser.email;
+            currentUser = ownUser || { id: uid, uid, name: authUser.displayName || 'ব্যবহারকারী', email: authUser.email || '', username: uid, avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${uid}`, cover: '', bio: '', isPrivate: false, isSuspended: false, followers: [], following: [], blockedUsers: [], createdAt: Date.now() };
+            currentUser.email = authUser.email || '';
             currentUser.isAdmin = token.claims.admin === true;
-            if(currentUser.isSuspended){await fbAuth.signOut();throw new Error('এই অ্যাকাউন্টটি স্থগিত করা হয়েছে।');}
+            if (currentUser.isSuspended) { await fbAuth.signOut(); throw new Error('এই অ্যাকাউন্টটি স্থগিত করা হয়েছে।'); }
             firebaseReady = true;
             loginSuccess(currentUser);
             startRealtime(uid);
+            const failedReads = [usersSnap, postsSnap, sentSnap, receivedSnap, noticesSnap, likesSnap, commentsSnap].filter(x => x.docs.length === 0).length;
+            if (failedReads) console.warn('Some Adda collections could not be loaded; sign-in remains active.');
         }
-
         let realtimeUnsubs = [];
         function startRealtime(uid) {
             realtimeUnsubs.forEach(fn=>fn()); realtimeUnsubs=[];
