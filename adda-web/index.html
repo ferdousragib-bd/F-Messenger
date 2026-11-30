@@ -594,30 +594,24 @@
             updateBadgesAndStats();
             if (!firebaseReady || !currentUser) return false;
             try {
-                const uid = currentUser.id;
-                const batch = fs.batch();
-                const profile = { ...currentUser };
-                delete profile.password; delete profile.isAdmin; delete profile.email;
-                batch.set(fs.collection('users').doc(uid), profile, { merge: true });
-                db.posts.filter(p => p.authorId === uid).forEach(post => {
-                    const clean = { ...post }; delete clean.likes; delete clean.comments;
-                    batch.set(fs.collection('posts').doc(post.id), clean, { merge: true });
+                // Save only editable fields on the signed-in user's own profile.
+                // Other collections use dedicated, narrowly-scoped writes.
+                await fs.collection('users').doc(currentUser.id).update({
+                    name: String(currentUser.name || '').slice(0, 80),
+                    bio: String(currentUser.bio || '').slice(0, 500),
+                    avatar: String(currentUser.avatar || ''),
+                    cover: String(currentUser.cover || ''),
+                    isPrivate: currentUser.isPrivate === true,
+                    following: Array.isArray(currentUser.following) ? currentUser.following : [],
+                    blockedUsers: Array.isArray(currentUser.blockedUsers) ? currentUser.blockedUsers : []
                 });
-                db.messages.filter(m => m.senderId === uid || (m.receiverId === uid && m.read === true)).forEach(msg => {
-                    batch.set(fs.collection('messages').doc(msg.id), msg, { merge: true });
-                });
-                db.notifications.filter(n => n.userId === uid).forEach(n => {
-                    batch.set(fs.collection('notifications').doc(n.id), n, { merge: true });
-                });
-                await batch.commit();
                 return true;
             } catch (err) {
-                console.error('Firebase save failed:', err);
-                showToast('ডেটা Firebase-এ সংরক্ষণ করা যায়নি: ' + (err.message || 'অনুমতি যাচাই করুন'), 'error');
+                console.error('Firebase profile save failed:', err);
+                showToast('প্রোফাইল Firebase-এ সংরক্ষণ করা যায়নি: ' + (err.message || 'অনুমতি যাচাই করুন'), 'error');
                 return false;
             }
         }
-
         async function loadFirebaseState(uid) {
             const token = await fbAuth.currentUser.getIdTokenResult(true);
             const reportsQuery = token.claims.admin === true ? fs.collection('reports').get() : Promise.resolve({ docs: [] });
