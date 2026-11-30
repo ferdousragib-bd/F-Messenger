@@ -1305,6 +1305,9 @@
                 sharedFrom: original.sharedFrom || original.authorId
             };
 
+            try {
+                await fs.collection('posts').doc(sharedPost.id).set({authorId:sharedPost.authorId,content:sharedPost.content,image:sharedPost.image,timestamp:sharedPost.timestamp,sharedFrom:sharedPost.sharedFrom});
+            } catch(err) { showToast(firebaseErrorMessage(err),'error'); return; }
             db.posts.unshift(sharedPost);
             if (original.authorId !== currentUser.id) {
                 pushNotification(original.authorId, currentUser.id, 'share', 'আপনার পোস্টটি শেয়ার করেছেন।');
@@ -1573,7 +1576,11 @@
                     changed = true;
                 }
             });
-            if (changed) saveState();
+            if (changed) {
+                const incoming = db.messages.filter(m=>m.senderId===userId && m.receiverId===currentUser.id && m.read===true);
+                Promise.all(incoming.map(m=>fs.collection('messages').doc(m.id).update({read:true})))
+                    .catch(err=>showToast(firebaseErrorMessage(err),'error'));
+            }
 
             document.getElementById('active-chat-user-info').innerHTML = `
                 <img src="${partner.avatar}" class="w-9 h-9 rounded-full object-cover bg-slate-200 shrink-0">
@@ -1698,20 +1705,23 @@
             lucide.createIcons();
         }
 
-        function markNotifRead(id) {
+        async function markNotifRead(id) {
             const n = db.notifications.find(item => item.id === id);
-            if (n) n.read = true;
-            saveState();
-            renderNotifications();
+            if (!n || n.userId !== currentUser.id) return;
+            try { await fs.collection('notifications').doc(id).update({read:true}); n.read=true; renderNotifications(); }
+            catch(err) { showToast(firebaseErrorMessage(err),'error'); }
         }
 
-        function markAllNotificationsRead() {
-            db.notifications.forEach(n => {
-                if (n.userId === currentUser.id) n.read = true;
-            });
-            saveState();
-            renderNotifications();
-            showToast('সব নোটিফিকেশন পঠিত হয়েছে');
+        async function markAllNotificationsRead() {
+            const unread=db.notifications.filter(n=>n.userId===currentUser.id && !n.read);
+            try {
+                for(let i=0;i<unread.length;i+=450) {
+                    const batch=fs.batch();
+                    unread.slice(i,i+450).forEach(n=>batch.update(fs.collection('notifications').doc(n.id),{read:true}));
+                    await batch.commit();
+                }
+                unread.forEach(n=>n.read=true); renderNotifications(); showToast('সব নোটিফিকেশন পঠিত হয়েছে');
+            } catch(err) { showToast(firebaseErrorMessage(err),'error'); }
         }
 
         // ================= SEARCH & DISCOVERY =================
