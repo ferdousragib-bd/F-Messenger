@@ -13,15 +13,26 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      // Authenticated member discovery; new profiles must not store email or passwords.
+      // Profiles are readable by signed-in members. Never store email/password in this collection.
       allow read: if signedIn();
       allow create: if signedIn() && request.auth.uid == uid
-        && !request.resource.data.keys().hasAny(['isAdmin', 'admin', 'role', 'email', 'password'])
-        && (!('isSuspended' in request.resource.data) || request.resource.data.isSuspended == false);
+        && request.resource.data.keys().hasOnly([
+          'id', 'uid', 'name', 'username', 'bio', 'avatar', 'cover',
+          'isPrivate', 'isSuspended', 'followers', 'following', 'blockedUsers', 'createdAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.name is string
+        && request.resource.data.username is string
+        && request.resource.data.isPrivate is bool
+        && request.resource.data.isSuspended == false
+        && request.resource.data.followers is list
+        && request.resource.data.following is list
+        && request.resource.data.blockedUsers is list;
       allow update: if signedIn() && request.auth.uid == uid
-        && !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['isAdmin', 'admin', 'role', 'uid', 'password', 'isSuspended'])
-        // A user may remove a legacy email field, but can never add or change it.
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'bio', 'avatar', 'cover', 'isPrivate', 'following', 'blockedUsers', 'email'
+        ])
+        // Legacy email can only be removed, never added or changed.
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['email'])
           || !('email' in request.resource.data));
       // A follower may add or remove only their own UID from the target's followers list.
@@ -56,8 +67,13 @@ service cloud.firestore {
         && request.resource.data.image is string
         && request.resource.data.timestamp is number;
       allow update: if signedIn()
-        && (resource.data.authorId == request.auth.uid || isAdmin())
-        && request.resource.data.authorId == resource.data.authorId;
+        && resource.data.authorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['content', 'image', 'isEdited'])
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.content is string
+        && request.resource.data.content.size() <= 5000
+        && request.resource.data.image is string
+        && request.resource.data.isEdited is bool;
       allow delete: if signedIn()
         && (resource.data.authorId == request.auth.uid || isAdmin());
     }
@@ -69,7 +85,12 @@ service cloud.firestore {
         && request.resource.data.postId is string
         && likeId == request.resource.data.postId + '_' + request.auth.uid
         && exists(/databases/$(database)/documents/posts/$(request.resource.data.postId));
-      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+      allow delete: if signedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin() ||
+        (resource.data.postId is string
+          && exists(/databases/$(database)/documents/posts/$(resource.data.postId))
+          && get(/databases/$(database)/documents/posts/$(resource.data.postId)).data.authorId == request.auth.uid)
+      );
       allow update: if false;
     }
 
@@ -81,9 +102,13 @@ service cloud.firestore {
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 2000
+        && request.resource.data.timestamp is number
         && exists(/databases/$(database)/documents/posts/$(request.resource.data.postId));
       allow delete: if signedIn()
-        && (resource.data.userId == request.auth.uid || isAdmin());
+        && (resource.data.userId == request.auth.uid || isAdmin() ||
+          (resource.data.postId is string
+            && exists(/databases/$(database)/documents/posts/$(resource.data.postId))
+            && get(/databases/$(database)/documents/posts/$(resource.data.postId)).data.authorId == request.auth.uid));
       allow update: if false;
     }
 
@@ -95,12 +120,17 @@ service cloud.firestore {
         && request.resource.data.receiverId is string
         && request.resource.data.receiverId != request.auth.uid
         && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 5000;
       allow update: if signedIn() &&
         ((resource.data.senderId == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])) ||
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 5000) ||
          (resource.data.receiverId == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])));
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          && request.resource.data.read is bool));
       allow delete: if false;
     }
 
@@ -109,8 +139,16 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.actorId == request.auth.uid
         && request.resource.data.userId is string
-        && request.resource.data.userId != request.auth.uid;
-      allow update, delete: if signedIn() && resource.data.userId == request.auth.uid;
+        && request.resource.data.userId != request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.timestamp is number
+        && request.resource.data.read == false;
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
 
     match /reports/{reportId} {
