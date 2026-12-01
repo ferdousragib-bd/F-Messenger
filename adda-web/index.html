@@ -689,7 +689,7 @@
             listen(fs.collection('messages').where('senderId','==',uid), snap=>mergeMessages(snap));
             listen(fs.collection('messages').where('receiverId','==',uid), snap=>mergeMessages(snap));
             listen(fs.collection('notifications').where('userId','==',uid), snap=>{db.notifications=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));updateBadgesAndStats();if(currentUser&&currentView==='notifications')renderNotifications();});
-            listen(fs.collection('calls').where('calleeId','==',uid).where('status','==','ringing'), snap=>handleIncomingCallSnapshot(snap));
+            listen(fs.collection('calls').where('calleeId','==',uid), snap=>handleIncomingCallSnapshot(snap));
             if(currentUser && currentUser.isAdmin) listen(fs.collection('reports'), snap=>{db.reports=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));if(currentView==='admin')renderAdminPanel();});
         }
         function refreshPostEngagement() {
@@ -2299,7 +2299,7 @@
                 };
                 watchCallDocument(doc.id);
                 renderCallModal(); playRingTone();
-                if (currentUser) pushNotification(currentUser.id, data.callerId, 'call', 'আপনার কাছে একটি ইনকামিং কল এসেছে।');
+
             });
         }
         async function acceptIncomingCall() {
@@ -2378,11 +2378,11 @@
         function finishCallLocally(message, status) {
             if (!activeCall) return;
             const call = activeCall;
+            closeCallMedia();
             activeCall = null;
             stopRingTone();
             if (callConnectTimeout) { clearTimeout(callConnectTimeout); callConnectTimeout = null; }
             if (callTimerInterval) { clearInterval(callTimerInterval); callTimerInterval = null; }
-            closeCallMedia();
             const overlay = document.getElementById('call-overlay');
             if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
             writeCallLog(call, status === 'ended' && call.seconds > 0 ? 'completed' : status);
