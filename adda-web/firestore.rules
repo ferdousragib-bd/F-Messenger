@@ -154,6 +154,60 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
 
+    match /calls/{callId} {
+      allow read: if signedIn()
+        && (resource.data.callerId == request.auth.uid
+          || resource.data.calleeId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'callerId', 'calleeId', 'callerName', 'callerAvatar',
+          'calleeName', 'calleeAvatar', 'type', 'status', 'offer', 'createdAt'
+        ])
+        && request.resource.data.callerId == request.auth.uid
+        && request.resource.data.calleeId is string
+        && request.resource.data.calleeId != request.auth.uid
+        && request.resource.data.type in ['audio', 'video']
+        && request.resource.data.status == 'ringing'
+        && request.resource.data.offer is map
+        && request.resource.data.createdAt is number;
+      allow update: if signedIn() && (
+        (resource.data.callerId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt'])
+          && request.resource.data.status in ['cancelled', 'missed', 'ended']
+          && request.resource.data.endedAt is number)
+        ||
+        (resource.data.calleeId == request.auth.uid
+          && (
+            (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer', 'status', 'answeredAt'])
+              && request.resource.data.status == 'accepted'
+              && request.resource.data.answer is map
+              && request.resource.data.answeredAt is number)
+            ||
+            (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt'])
+              && request.resource.data.status in ['rejected', 'missed', 'ended']
+              && request.resource.data.endedAt is number)
+          ))
+      );
+      allow delete: if false;
+
+      match /{candidateCollection}/{candidateId} {
+        allow read: if signedIn()
+          && (get(/databases/$(database)/documents/calls/$(callId)).data.callerId == request.auth.uid
+            || get(/databases/$(database)/documents/calls/$(callId)).data.calleeId == request.auth.uid);
+        allow create: if signedIn()
+          && candidateCollection in ['callerCandidates', 'calleeCandidates']
+          && request.resource.data.keys().hasOnly([
+            'senderId', 'candidate', 'sdpMid', 'sdpMLineIndex', 'usernameFragment', 'createdAt'
+          ])
+          && request.resource.data.senderId == request.auth.uid
+          && (get(/databases/$(database)/documents/calls/$(callId)).data.callerId == request.auth.uid
+            || get(/databases/$(database)/documents/calls/$(callId)).data.calleeId == request.auth.uid)
+          && request.resource.data.candidate is string
+          && request.resource.data.createdAt is number;
+        allow update, delete: if false;
+      }
+    }
+
     match /reports/{reportId} {
       allow create: if signedIn()
         && request.resource.data.reporterId == request.auth.uid
