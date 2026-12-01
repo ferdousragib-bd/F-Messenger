@@ -2181,16 +2181,36 @@
                     if (change.type !== 'added' || !callPeerConnection || !callPeerConnection.remoteDescription) return;
                     const data = change.doc.data();
                     if (data.senderId === currentUser.id) return;
-                    const candidate = new RTCIceCandidate({
-                        candidate: data.candidate,
-                        sdpMid: data.sdpMid || null,
-                        sdpMLineIndex: data.sdpMLineIndex == null ? null : data.sdpMLineIndex,
-                        usernameFragment: data.usernameFragment || undefined
-                    });
-                    callPeerConnection.addIceCandidate(candidate).catch(err => console.warn('ICE candidate:', err));
+                    if (!callPeerConnection.remoteDescription) {
+                        if (!activeCall.pendingCandidates) activeCall.pendingCandidates = [];
+                        activeCall.pendingCandidates.push(data);
+                        return;
+                    }
+                    addRemoteIceCandidate(data);
                 });
             }, err => showToast('কলের নেটওয়ার্ক সংযোগে সমস্যা: ' + (err.message || ''), 'error'));
             callCandidateUnsubs.push(unsub);
+        }
+        async function addRemoteIceCandidate(data) {
+            if (!callPeerConnection || !callPeerConnection.remoteDescription) {
+                if (activeCall) {
+                    if (!activeCall.pendingCandidates) activeCall.pendingCandidates = [];
+                    activeCall.pendingCandidates.push(data);
+                }
+                return;
+            }
+            try {
+                await callPeerConnection.addIceCandidate(new RTCIceCandidate({
+                    candidate: data.candidate, sdpMid: data.sdpMid || null,
+                    sdpMLineIndex: data.sdpMLineIndex == null ? null : data.sdpMLineIndex,
+                    usernameFragment: data.usernameFragment || undefined
+                }));
+            } catch (err) { console.warn('ICE candidate:', err); }
+        }
+        async function flushPendingIceCandidates() {
+            if (!activeCall || !activeCall.pendingCandidates || !callPeerConnection || !callPeerConnection.remoteDescription) return;
+            const pending = activeCall.pendingCandidates.splice(0);
+            for (const item of pending) await addRemoteIceCandidate(item);
         }
         function createCallPeerConnection() {
             callPeerConnection = new RTCPeerConnection({ iceServers: CALL_ICE_SERVERS });
@@ -2226,7 +2246,7 @@
                 if (!snap.exists || !activeCall || activeCall.callId !== callId) return;
                 const data = snap.data();
                 if (activeCall.direction === 'outgoing' && data.answer && callPeerConnection && !callPeerConnection.currentRemoteDescription) {
-                    try { await callPeerConnection.setRemoteDescription(new RTCSessionDescription(data.answer)); }
+                    try { await callPeerConnection.setRemoteDescription(new RTCSessionDescription(data.answer)); await flushPendingIceCandidates(); }
                     catch (err) { console.error('Remote answer failed:', err); showToast('কলের উত্তর গ্রহণ করা যায়নি।', 'error'); endCall(false); return; }
                 }
                 if (['rejected', 'cancelled', 'missed', 'ended'].includes(data.status)) {
@@ -2299,6 +2319,9 @@
                 };
                 watchCallDocument(doc.id);
                 renderCallModal(); playRingTone();
+                callConnectTimeout = setTimeout(() => {
+                    if (activeCall && activeCall.callId === doc.id && activeCall.status === 'ringing') endCall(false, true);
+                }, 45000);
 
             });
         }
@@ -2311,6 +2334,7 @@
                 const pc = createCallPeerConnection();
                 call.localStream.getTracks().forEach(track => pc.addTrack(track, call.localStream));
                 await pc.setRemoteDescription(new RTCSessionDescription(call.offer));
+                await flushPendingIceCandidates();
                 watchRemoteCandidates(call.callId, 'callerCandidates');
                 const answer = await pc.createAnswer();
                 await pc.setLocalDescription(answer);
