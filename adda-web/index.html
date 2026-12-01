@@ -587,7 +587,7 @@
 
         // Firebase-backed state. localStorage is used only for the visual theme.
         function loadState() {
-            return { users: [], posts: [], messages: [], notifications: [], reports: [] };
+            return { users: [], posts: [], likes: [], comments: [], messages: [], notifications: [], reports: [] };
         }
 
         async function saveState() {
@@ -649,10 +649,11 @@
                 users.push(ownUser);
             }
             const posts = postsSnap.docs.map(d => ({ id: d.id, likes: [], comments: [], ...d.data() }));
-            likesSnap.docs.forEach(d => { const x=d.data(); const p=posts.find(p=>p.id===x.postId); if(p && !p.likes.includes(x.userId)) p.likes.push(x.userId); });
-            commentsSnap.docs.forEach(d => { const x=d.data(); const p=posts.find(p=>p.id===x.postId); if(p) p.comments.push({id:d.id,userId:x.userId,text:x.text,timestamp:x.timestamp}); });
+            const likes = likesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+            const comments = commentsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
             const messages = [...sentSnap.docs, ...receivedSnap.docs].reduce((a,d)=>{ if(!a.some(x=>x.id===d.id)) a.push({id:d.id,...d.data()}); return a; },[]).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
-            db = { users, posts: posts.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)), messages, notifications: noticesSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)), reports: reportsSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)) };
+            db = { users, posts: posts.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)), likes, comments, messages, notifications: noticesSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)), reports: reportsSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)) };
+            refreshPostEngagement();
             currentUser = ownUser || { id: uid, uid, name: authUser.displayName || 'ব্যবহারকারী', email: authUser.email || '', username: uid, avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${uid}`, cover: '', bio: '', isPrivate: false, isSuspended: false, followers: [], following: [], blockedUsers: [], createdAt: Date.now() };
             currentUser.email = authUser.email || '';
             currentUser.isAdmin = token.claims.admin === true;
@@ -681,14 +682,26 @@
                     }
                 }
             });
-            listen(fs.collection('likes'), snap => { db.posts.forEach(p=>p.likes=[]); snap.docs.forEach(d=>{const x=d.data(),p=db.posts.find(p=>p.id===x.postId);if(p)p.likes.push(x.userId);}); if(currentUser && currentView==='feed') renderFeed(); });
-            listen(fs.collection('comments'), snap => { db.posts.forEach(p=>p.comments=[]); snap.docs.forEach(d=>{const x=d.data(),p=db.posts.find(p=>p.id===x.postId);if(p)p.comments.push({id:d.id,userId:x.userId,text:x.text,timestamp:x.timestamp});}); if(currentUser && currentView==='feed') renderFeed(); });
+            listen(fs.collection('likes'), snap => { db.likes = snap.docs.map(d=>({id:d.id,...d.data()})); refreshPostEngagement(); if(currentUser && currentView==='feed') renderFeed(); });
+            listen(fs.collection('comments'), snap => { db.comments = snap.docs.map(d=>({id:d.id,...d.data()})); refreshPostEngagement(); if(currentUser && currentView==='feed') renderFeed(); });
             listen(fs.collection('messages').where('senderId','==',uid), snap=>mergeMessages(snap));
             listen(fs.collection('messages').where('receiverId','==',uid), snap=>mergeMessages(snap));
             listen(fs.collection('notifications').where('userId','==',uid), snap=>{db.notifications=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));updateBadgesAndStats();if(currentUser&&currentView==='notifications')renderNotifications();});
             if(currentUser && currentUser.isAdmin) listen(fs.collection('reports'), snap=>{db.reports=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));if(currentView==='admin')renderAdminPanel();});
         }
-        function refreshPostEngagement() { /* likes/comments listeners hydrate these arrays */ }
+        function refreshPostEngagement() {
+            if (!db) return;
+            const postsById = new Map((db.posts || []).map(post => [post.id, post]));
+            postsById.forEach(post => { post.likes = []; post.comments = []; });
+            (db.likes || []).forEach(like => {
+                const post = postsById.get(like.postId);
+                if (post && like.userId && !post.likes.includes(like.userId)) post.likes.push(like.userId);
+            });
+            (db.comments || []).forEach(comment => {
+                const post = postsById.get(comment.postId);
+                if (post) post.comments.push({ id: comment.id, userId: comment.userId, text: comment.text, timestamp: comment.timestamp });
+            });
+        }
         function mergeMessages(snap) {
             const map=new Map(db.messages.map(m=>[m.id,m])); snap.docs.forEach(d=>map.set(d.id,{id:d.id,...d.data()}));
             db.messages=[...map.values()].sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
